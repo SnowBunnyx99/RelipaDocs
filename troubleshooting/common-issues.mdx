@@ -1,5 +1,5 @@
 ---
-title: "Troubleshoot Common BugDetector Issues"
+title: "Troubleshooting Common BugDetector Issues and Errors"
 sidebarTitle: "Common Issues"
 description: "Diagnose and fix the most common issues with BugDetector: widget not showing, screenshot failures, submission errors, and Backlog connection problems."
 ---
@@ -76,7 +76,7 @@ Most BugDetector issues fall into a few categories — an invalid snippet key, a
     1. **Check the integration settings** — in the Admin Portal, open the project settings → **Backlog Integration** and verify the Backlog base URL, API key, and project key are all correct.
     2. **Verify API key permissions** — the API key must have permission to create issues in the target Backlog project. In Backlog, confirm the API key's owner has the correct project role.
     3. **Check the project key casing** — Backlog project keys are case-sensitive. `MYPROJECT` and `myproject` are treated differently.
-    4. **Retrieve the report** — if the ticket was never created, the report is still available on the BugDetector server for 90 days. Retrieve it via the BugDetector API and re-push it once the integration is fixed.
+    4. **Retrieve the report** — if the ticket was never created, the report is still available on the BugDetector server for 90 days. Retrieve it via the BugDetector API once the integration is fixed.
   </Accordion>
 
   <Accordion title="Concurrent submissions behave unexpectedly">

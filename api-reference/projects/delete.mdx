@@ -1,10 +1,10 @@
 ---
-title: "DELETE /api/projects/:id — Soft-Delete a Project"
+title: "DELETE /api/projects/:id — Soft-Delete a BugDetector Project"
 sidebarTitle: "Delete Project"
-description: "DELETE /api/projects/:id — soft-deletes a BugDetector project and immediately invalidates its snippet key. Requires Admin role."
+description: "DELETE /api/projects/:id — soft-deletes a BugDetector project and immediately invalidates its snippet key. Requires Admin or Superadmin role."
 ---
 
-Soft-delete a project by sending a `DELETE` request to `/api/projects/:id`. The project is immediately removed from the Admin Portal and its snippet key is invalidated. Historical report data is retained for the remainder of the 90-day retention period.
+Soft-delete a project by sending a `DELETE` request to `/api/projects/:id`. The project is immediately removed from the Admin Portal and its snippet key is invalidated. Historical report data associated with the project is retained and remains accessible to Admins and Superadmins.
 
 ## Request
 
@@ -33,14 +33,14 @@ A successful deletion returns `204 No Content` with an empty response body.
 ## What Soft-Delete Does
 
 <Warning>
-  Deleting a project **immediately invalidates its snippet key** — any staging site using the old key will stop rendering the widget as soon as the deletion completes. Historical bug report data is retained for the remainder of the **90-day retention period**. This action cannot be undone from the API.
+  Deleting a project **immediately invalidates its snippet key** — any staging site using the old key will stop rendering the widget as soon as the deletion completes. Historical bug report data is retained and remains accessible to Admins and Superadmins. This action cannot be undone from the API.
 </Warning>
 
 The soft-delete operation:
 
 1. **Invalidates the snippet key** — `POST /api/submit` requests using the deleted project's snippet key will return `401 Unauthorized`.
 2. **Hides the project from the Admin Portal** — the project no longer appears in project listings or navigation.
-3. **Retains historical reports** — all bug reports submitted before deletion remain accessible to Admins and Superadmins for 90 days from the original submission date.
+3. **Retains historical reports** — all bug reports submitted before deletion remain accessible to Admins and Superadmins.
 
 ## Errors
 

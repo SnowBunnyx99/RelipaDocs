@@ -1,7 +1,7 @@
 ---
-title: "Projects, Snippet Keys, and Backlog Mapping"
+title: "BugDetector Projects, Snippet Keys, and Backlog Mapping"
 sidebarTitle: "Projects & Keys"
-description: "Learn how BugDetector projects map to Backlog projects, how snippet keys authenticate widget submissions, and how to manage them."
+description: "Learn how BugDetector projects map to Backlog, how snippet keys authenticate widget submissions, and how to configure and manage them."
 ---
 
 A **project** is the central configuration unit in BugDetector. It ties a specific staging site to a Backlog project through a unique snippet key, so every bug report submitted from that site lands in exactly the right place. Before your team can submit a single bug, an Admin must create a project, configure the Backlog mapping, and embed the generated snippet key in the target site's `<head>`.
@@ -14,7 +14,8 @@ Each BugDetector project stores the following configuration:
 
 - **Name** — a human-readable label that identifies the site or product area (for example, `"Checkout Flow – Staging"`)
 - **Snippet key** — a unique token that authenticates widget submissions; one key per project, generated automatically when the project is created
-- **Backlog project URL** — the base URL of your Backlog instance's target project (for example, `https://yourspace.backlog.com/projects/MYPROJECT`)
+- **Backlog base URL** — the root URL of your Backlog space (for example, `https://yourspace.backlog.com`)
+- **Backlog project key** — the short identifier for the target project within that space (for example, `MYPROJECT`)
 - **Backlog API key** — the API key used by BugDetector's backend to create tickets on your behalf in the mapped Backlog project
 - **Privacy redaction patterns** — a list of field-name keywords or regex rules (for example, `Authorization`, `password`, `token`) that BugDetector applies to API log bodies and headers before storing or forwarding them; matching fields are replaced with `[REDACTED]`
 - **Buffer configuration** — thresholds that control how network activity is classified, such as the slow-request threshold (in milliseconds) above which an API call is flagged as slow in the captured logs
@@ -75,10 +76,6 @@ During project creation in the Admin Portal, you provide:
 - **Backlog API key** — a personal or project API key with permission to create issues in the target project; BugDetector uses this key to authenticate all ticket-creation requests
 
 Once saved, BugDetector tests the connection. If the credentials are valid, the project is ready for submissions.
-
-### Member syncing
-
-BugDetector syncs reporter identities to Backlog by **email address**. When a bug report is submitted, BugDetector attempts to associate the reporter's email (if available) with a matching Backlog user. If no match is found, the ticket is created under the API key's identity, and the reporter's email is recorded in the ticket body.
 
 ### Routing submissions
 

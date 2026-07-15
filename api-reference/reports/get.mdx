@@ -1,5 +1,5 @@
 ---
-title: "GET /api/reports/:id — Get a Bug Report"
+title: "GET /api/reports/:id — Retrieve a Single Bug Report"
 sidebarTitle: "Get Report"
 description: "GET /api/reports/:id — returns the full details of a single bug report including element data, console logs, API logs, and screenshot URLs."
 ---
@@ -136,4 +136,4 @@ Authorization: Bearer <jwt>
 |---|---|
 | `401 Unauthorized` | No JWT provided or the token has expired |
 | `403 Forbidden` | The authenticated user does not have at least Member role |
-| `404 Not Found` | No report exists with the given `:id`, or it is outside the 90-day retention window |
+| `404 Not Found` | No report exists with the given `:id` |

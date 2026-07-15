@@ -1,5 +1,5 @@
 ---
-title: "Authenticate with the BugDetector API"
+title: "Authenticate with the BugDetector API Using Microsoft SSO"
 sidebarTitle: "Authentication"
 description: "Use a Microsoft SSO JWT to authenticate BugDetector API requests. Pass the token as a Bearer header or via the bd_session cookie set after sign-in."
 ---
@@ -10,7 +10,7 @@ The BugDetector API uses JWTs issued after Microsoft SSO sign-in. Most endpoints
 
 <Steps>
   <Step title="Redirect to the Microsoft SSO endpoint">
-    Navigate your browser to `POST https://your-bugdetector-instance.com/api/auth/microsoft`. This is a browser-only flow — the server immediately redirects you to the Microsoft login page.
+    Initiate sign-in by navigating your browser to `https://your-bugdetector-instance.com/api/auth/microsoft` (or clicking the **Sign In** button in the Admin Portal, which triggers this flow). The server immediately redirects your browser to the Microsoft login page. This is a browser-only flow — it cannot be used from a non-browser HTTP client such as `curl`.
   </Step>
   <Step title="Complete Microsoft SSO login">
     Sign in with your Microsoft account credentials on the Microsoft-hosted login page. BugDetector never sees your password.

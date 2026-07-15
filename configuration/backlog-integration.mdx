@@ -1,5 +1,5 @@
 ---
-title: "Connect BugDetector to Your Backlog Project"
+title: "How to Connect BugDetector to Your Backlog Project"
 sidebarTitle: "Backlog Integration"
 description: "Link BugDetector projects to Backlog, configure API access, and understand how bug reports become tickets with screenshots and log attachments."
 ---
@@ -19,8 +19,7 @@ Each submitted bug report produces the following in your Backlog project:
 | **Screenshot attachment** | Full-page or element screenshot with annotations baked in |
 | **Console log attachment** | Structured plain-text capture of browser console output |
 | **API log attachment** | Structured JSON capture of network requests and responses |
-
-A `ticket.md` file is also generated and stored in BugDetector file storage alongside the screenshots, giving you a portable record of the report independent of Backlog.
+| **`ticket.md` attachment** | Portable Markdown record of the full report, stored independently of Backlog |
 
 ## Configuring the Backlog connection
 
@@ -30,7 +29,7 @@ A `ticket.md` file is also generated and stored in BugDetector file storage alon
   </Step>
   <Step title="Enter your Backlog base URL">
     Under **Backlog Integration**, enter your organisation's Backlog base URL:
-    ```
+    ```text
     https://your-org.backlog.com
     ```
     Include the protocol and your organisation subdomain. Do not include a trailing slash.
@@ -61,7 +60,7 @@ BugDetector syncs project members to Backlog by email address. Members added to 
 <Warning>
   If the Backlog API is temporarily unreachable when a bug is submitted, BugDetector queues the report in memory and retries automatically up to **3 times** with exponential backoff (approximately 1 s, 2 s, and 4 s delays). If all three retries fail, an error is shown to the reporter.
 
-  The report is **not lost** — BugDetector stores a server-side copy and the report is retrievable via the BugDetector API. Once Backlog connectivity is restored, you can re-push reports from the Admin Portal.
+  The report is **not lost** — BugDetector stores a server-side copy for 90 days and the report is retrievable via the BugDetector API once Backlog connectivity is restored.
 </Warning>
 
 ## Data retention

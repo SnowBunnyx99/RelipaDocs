@@ -1,5 +1,5 @@
 ---
-title: "Configure Privacy Redaction for API Log Capture"
+title: "Privacy Redaction for API Log Capture in BugDetector"
 sidebarTitle: "Privacy Redaction"
 description: "Control which headers and JSON body keys are automatically redacted from API logs before BugDetector transmits them to your server."
 ---
@@ -52,7 +52,7 @@ Patterns use case-insensitive substring matching — a pattern of `token` will m
 
 | Pattern | Matches | Example field names |
 |---|---|---|
-| `api_key` | Any header or JSON key named exactly `api_key` | `api_key` |
+| `api_key` | Any header or JSON key whose name contains `api_key` | `api_key`, `my_api_key`, `third_party_api_key` |
 | `token` | Any field whose name contains `token` | `token`, `access_token`, `refresh_token`, `id_token` |
 | `password` | Any field whose name contains `password` | `password`, `new_password`, `confirm_password` |
 | `secret` | Any field whose name contains `secret` | `secret`, `client_secret`, `webhook_secret` |

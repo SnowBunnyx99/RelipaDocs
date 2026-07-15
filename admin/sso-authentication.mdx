@@ -1,5 +1,5 @@
 ---
-title: "Sign In to BugDetector with Microsoft SSO"
+title: "Sign In to the BugDetector Portal with Microsoft SSO"
 sidebarTitle: "SSO Sign-In"
 description: "BugDetector uses Microsoft SSO (Azure AD / Entra ID) for Admin Portal authentication. Learn how sign-in works and how sessions are managed."
 ---
@@ -35,14 +35,14 @@ The BugDetector Admin Portal uses Microsoft SSO to authenticate team members. Yo
 ## Supported accounts
 
 <Warning>
-  Only organizational Microsoft accounts from your configured Azure AD / Microsoft Entra ID tenant are supported. Personal Microsoft accounts — including accounts ending in `@outlook.com`, `@hotmail.com`, `@live.com`, or similar — cannot be used to sign in to BugDetector. If your sign-in attempt fails, confirm with your system administrator that you are using your work account and that your tenant is correctly configured.
+  Only organizational Microsoft accounts from your configured Azure AD / Microsoft Entra ID tenant are supported. Personal Microsoft accounts — including accounts ending in `@outlook.com`, `@hotmail.com`, `@live.com`, or similar — cannot be used to sign in to BugDetector. If your sign-in attempt fails, confirm with your system administrator that you are using your organizational work account and that your account has been granted access to BugDetector.
 </Warning>
 
 ## Your role
 
 Your role in BugDetector determines what you can access in the Admin Portal. Roles are managed by your Admin or Superadmin — you cannot assign your own role.
 
-When you sign in for the first time, BugDetector automatically assigns you the **Member** role. As a Member, you can view bug reports and submit bugs via the widget, but admin-only pages will show a "no access" screen. If you need Admin access, contact your Admin or Superadmin and ask them to update your role from the [Members page](/admin/member-management).
+When you sign in for the first time, BugDetector automatically assigns you the **Member** role. As a Member, you can view bug reports, but admin-only pages will show a "no access" screen. If you need Admin access, contact your Admin or Superadmin and ask them to update your role from the [Members page](/admin/member-management).
 
 ## JS snippet — no login required
 

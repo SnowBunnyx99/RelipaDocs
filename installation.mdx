@@ -1,7 +1,7 @@
 ---
-title: "Embedding the BugDetector Widget on Your Site"
+title: "Embedding the BugDetector Widget on Your Staging Site"
 sidebarTitle: "Installation"
-description: "Learn how to embed the BugDetector JS snippet on your staging site and configure it to connect to your project."
+description: "Embed the BugDetector JS snippet on your staging site, configure data attributes, meet CSP requirements, and verify the widget is running correctly."
 ---
 
 The BugDetector widget is delivered as a single JavaScript file hosted by your BugDetector instance. The entire snippet core weighs under 50 KB gzipped, so it has a negligible impact on your staging site's load time. The widget is fully isolated via the browser's **Shadow DOM** — its styles and scripts are scoped inside a shadow root and cannot interfere with your host application's CSS or JavaScript, and vice versa.
@@ -87,7 +87,7 @@ BugDetector is designed to minimize impact on your staging site's performance. L
 **On first widget open** — when a tester clicks the floating button for the first time, BugDetector lazy-loads the remaining modules in parallel:
 
 - **Annotation tools** — drawing, highlighting, and text overlay for screenshot markup
-- **Screenshot library** — [html2canvas](https://html2canvas.hertzen.com/) for capturing the current page view
+- **Screenshot library** — [html2canvas](https://html2canvas.hertzen.com/) captures the current page view automatically and silently by default; testers can switch to the browser's Screen Capture API for a pixel-perfect capture requiring a manual prompt
 - **OCR engine** — used only when the tester chooses to import an image; not loaded otherwise
 
 This means the only cost on every page load is the core 50 KB bundle. The heavier dependencies are fetched on demand and cached by the browser after the first use.

@@ -1,7 +1,7 @@
 ---
 title: "How BugDetector Works: Widget Architecture Overview"
 sidebarTitle: "How It Works"
-description: "Understand how BugDetector's JS snippet, Admin Portal, and backend work together to capture bugs and deliver them to Backlog."
+description: "Understand how BugDetector's JS snippet, Admin Portal, and REST API work together to capture bugs and route them into Backlog tickets."
 ---
 
 BugDetector is built around three coordinated channels: a lightweight **JS snippet** that embeds directly into your staging site and captures bug context with zero login friction, an **Admin Portal** where your team configures projects and reviews submissions, and a **Backend API** that ties everything together — validating submissions, creating Backlog tickets, and storing structured report data. Each channel has a distinct role, and together they give QA teams a seamless path from "I found a bug" to a fully documented Backlog ticket.
@@ -57,7 +57,7 @@ When a tester spots an issue, the submission process follows these steps:
 
 ## The Admin Portal
 
-The Admin Portal is a **Next.js dashboard** authenticated via **Microsoft SSO (Azure AD)**. When you navigate to the portal, it redirects you to your organization's Microsoft login. After a successful OAuth exchange, the backend mints a short-lived JWT and returns it to the portal, which stores it in an `httpOnly` cookie (`bd_session`, 8-hour expiry). Your role, encoded in the token, determines which portal pages and API operations you can access.
+The Admin Portal is authenticated via **Microsoft SSO (Azure AD / Entra ID)**. When you navigate to the portal, it redirects you to your organization's Microsoft login. After a successful OAuth exchange, the backend mints a short-lived JWT and returns it to the portal, which stores it in an `httpOnly` cookie (`bd_session`, 8-hour expiry). Your role, encoded in the token, determines which portal pages and API operations you can access.
 
 From the Admin Portal, Admins and Superadmins can:
 

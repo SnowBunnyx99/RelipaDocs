@@ -1,5 +1,5 @@
 ---
-title: "Automatic Console Log Capture for Bug Reports"
+title: "Automatic Console Log Capture for Bug Reports in BugDetector"
 sidebarTitle: "Console Logs"
 description: "BugDetector automatically captures console logs, warnings, errors, and unhandled exceptions and attaches them to every bug report you submit."
 ---
@@ -14,7 +14,7 @@ BugDetector hooks into the following console methods and global error handlers:
 |---|---|---|
 | `console.log` | INFO | Standard log output |
 | `console.info` | INFO | Informational messages |
-| `console.debug` | INFO | Debug-level messages |
+| `console.debug` | DEBUG | Debug-level messages |
 | `console.warn` | WARN | Warning messages |
 | `console.error` | ERROR | Explicit error output |
 | Unhandled exceptions (`window.onerror`) | ERROR | Runtime errors not caught by a try/catch |
