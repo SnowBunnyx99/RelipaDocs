@@ -1,0 +1,91 @@
+---
+title: "PATCH /api/projects/:id — Update a Project"
+sidebarTitle: "Update Project"
+description: "PATCH /api/projects/:id — update a project's name, Backlog integration settings, or privacy redaction patterns. Requires Admin role."
+---
+
+Update an existing project by sending a `PATCH` request to `/api/projects/:id`. All body fields are optional — include only the fields you want to change. The response returns the full updated project object.
+
+## Request
+
+**Method:** `PATCH`  
+**URL:** `/api/projects/:id`  
+**Auth:** Admin or Superadmin JWT required
+
+<ParamField path="id" type="string" required>
+  The unique ID of the project to update. This is the `id` value returned when you created the project.
+</ParamField>
+
+<ParamField body="name" type="string">
+  A new display name for the project. Omit this field to leave the current name unchanged.
+</ParamField>
+
+<ParamField body="backlog" type="object">
+  Backlog integration settings. Configure this to have BugDetector automatically create Backlog tickets when reports are submitted to this project. Omit to leave existing Backlog settings unchanged.
+
+  <Expandable title="backlog fields">
+    <ParamField body="backlog.baseUrl" type="string">
+      The base URL of your Backlog instance (e.g. `https://acme.backlog.com`).
+    </ParamField>
+    <ParamField body="backlog.apiKey" type="string">
+      Your Backlog API key. This is stored encrypted at rest.
+    </ParamField>
+    <ParamField body="backlog.projectKey" type="string">
+      The key of the Backlog project where tickets should be created (e.g. `ACME`).
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="redactionPatterns" type="array">
+  An array of string patterns (plain strings or regex) identifying request parameter keys whose values should be redacted in captured API logs. For example, `["password", "token", "api_key"]`. Pass an empty array `[]` to clear all existing patterns.
+</ParamField>
+
+### Example Request
+
+The following example configures the Backlog integration for an existing project:
+
+```json
+{
+  "backlog": {
+    "baseUrl": "https://acme.backlog.com",
+    "apiKey": "your-backlog-api-key",
+    "projectKey": "ACME"
+  }
+}
+```
+
+## Response
+
+### 200 OK
+
+Returns the full updated project object reflecting all current field values, including fields you did not change in this request.
+
+```json
+{
+  "id": "proj_abc123",
+  "name": "Acme Staging Site",
+  "snippetKey": "sk_live_xK9mP2qRtZw7vN4j",
+  "backlog": {
+    "baseUrl": "https://acme.backlog.com",
+    "apiKey": "••••••••",
+    "projectKey": "ACME"
+  },
+  "redactionPatterns": ["password", "token"],
+  "createdAt": "2024-06-01T12:00:00.000Z"
+}
+```
+
+## Regenerating the Snippet Key
+
+<Note>
+  To regenerate the snippet key, use `POST /api/projects/:id/snippet-key/regenerate`. This immediately invalidates the old key — any widget still using the old key will stop submitting reports until you update it with the new key.
+</Note>
+
+## Errors
+
+| Status Code | Cause |
+|---|---|
+| `400 Bad Request` | A provided field value is invalid (e.g. malformed URL in `backlog.baseUrl`) |
+| `401 Unauthorized` | No JWT provided or the token has expired |
+| `403 Forbidden` | The authenticated user does not have Admin or Superadmin role |
+| `404 Not Found` | No project exists with the given `:id` |

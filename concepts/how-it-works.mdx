@@ -1,0 +1,100 @@
+---
+title: "How BugDetector Works: Widget Architecture Overview"
+sidebarTitle: "How It Works"
+description: "Understand how BugDetector's JS snippet, Admin Portal, and backend work together to capture bugs and deliver them to Backlog."
+---
+
+BugDetector is built around three coordinated channels: a lightweight **JS snippet** that embeds directly into your staging site and captures bug context with zero login friction, an **Admin Portal** where your team configures projects and reviews submissions, and a **Backend API** that ties everything together — validating submissions, creating Backlog tickets, and storing structured report data. Each channel has a distinct role, and together they give QA teams a seamless path from "I found a bug" to a fully documented Backlog ticket.
+
+---
+
+## The JS Snippet
+
+The JS snippet is the front door for every bug report. You embed it in the `<head>` of your staging site with a single `<script>` tag that carries your project's snippet key as a `data-key` attribute. No login is required — the snippet key is the only credential the widget needs.
+
+Once loaded, the widget runs in full **Shadow DOM isolation**, meaning its styles and scripts never bleed into your application's own DOM. This keeps the widget visually consistent regardless of the host page's CSS and prevents any interference with your app's JavaScript.
+
+The snippet is **under 50 KB gzipped**, so it has a negligible impact on page load times.
+
+**What the snippet captures on each submission:**
+
+- **Element data** — the target DOM element's tag, attributes, selector path, and visible text, pinpointing exactly which UI component the reporter interacted with
+- **Screenshots** — a full-page or area screenshot, with optional freehand annotations drawn by the reporter directly on the capture
+- **Console logs** — all `console.log`, `console.warn`, and `console.error` entries buffered since page load, including timestamps, log levels, and source file locations
+- **Network / API calls** — outbound API requests and responses captured at the `fetch`/`XHR` layer, including method, URL, headers, body, status code, response time, and error classification; sensitive fields are redacted per your project's privacy patterns
+
+---
+
+## Capture Flow
+
+When a tester spots an issue, the submission process follows these steps:
+
+<Steps>
+  <Step title="Tester clicks the widget trigger">
+    The floating BugDetector button appears on every page of your staging site once the snippet loads. The tester clicks it to open the capture panel.
+  </Step>
+  <Step title="Tester selects a capture mode">
+    The reporter chooses to capture a specific DOM element (by clicking it), draw a freehand area, or take a full-page screenshot. They can annotate the screenshot with arrows, boxes, and text labels before submitting.
+  </Step>
+  <Step title="Widget collects bug context">
+    BugDetector automatically bundles the screenshot, element data, buffered console logs, and recent API call logs into a single payload. The reporter adds a description, selects a category (Bug or Feature Request), and sets a priority (Low, Medium, or High).
+  </Step>
+  <Step title="Tester submits the report">
+    The widget posts the payload to the BugDetector backend over HTTPS. The snippet key in the request header authenticates the submission without requiring the tester to log in. Rate limiting (10 submissions per minute per IP) protects against accidental or malicious floods.
+  </Step>
+  <Step title="Backend creates a Backlog ticket">
+    The backend validates the snippet key, looks up the associated project, and creates a new ticket in the mapped Backlog project. All report data — description, category, priority, element data, console logs, API logs, and screenshot attachments — is attached to the ticket.
+  </Step>
+  <Step title="Backend stores a server-side copy">
+    A copy of the full submission is persisted on BugDetector's servers for 90 days, enabling in-portal review without requiring a round-trip to Backlog. Backlog remains the permanent source of truth.
+  </Step>
+  <Step title="Widget shows a confirmation">
+    The widget closes the capture panel and displays a success confirmation including the Backlog ticket ID, so the reporter immediately knows their report was logged.
+  </Step>
+</Steps>
+
+---
+
+## The Admin Portal
+
+The Admin Portal is a **Next.js dashboard** authenticated via **Microsoft SSO (Azure AD)**. When you navigate to the portal, it redirects you to your organization's Microsoft login. After a successful OAuth exchange, the backend mints a short-lived JWT and returns it to the portal, which stores it in an `httpOnly` cookie (`bd_session`, 8-hour expiry). Your role, encoded in the token, determines which portal pages and API operations you can access.
+
+From the Admin Portal, Admins and Superadmins can:
+
+- **Create and configure projects** — name a project, associate it with a staging site, and generate its snippet key
+- **Configure Backlog mapping** — provide the Backlog base URL and API key so submissions are routed to the right Backlog project
+- **Manage team members** — invite users, assign roles (Member or Admin), and remove access
+- **Set privacy redaction patterns** — define regex or field-name rules that scrub sensitive data (tokens, passwords, PII) from API logs before they are stored or sent to Backlog
+- **Regenerate snippet keys** — rotate a compromised or stale key; the old key is invalidated immediately
+
+---
+
+## The Backend API
+
+Every action the Admin Portal performs goes through the **BugDetector Backend REST API**. The same endpoints are available for direct programmatic access — useful for CI/CD integrations or custom tooling. All admin operations require a valid JWT obtained through the Microsoft SSO flow. You can retrieve a JWT via the `/api/auth/microsoft` endpoint and include it as a `Bearer` token in the `Authorization` header of subsequent requests.
+
+The JS snippet does **not** use JWT authentication. Snippet submissions authenticate with the project's snippet key passed in the request payload.
+
+---
+
+## Data Retention
+
+<Note>
+  BugDetector stores a server-side copy of all submissions and attachments — including screenshots, console logs, and API logs — for **90 days**, after which they are automatically and permanently deleted. **Backlog is the permanent source of truth.** Make sure your Backlog integration is configured correctly before going live; BugDetector's stored copy is a convenience cache, not a long-term archive.
+</Note>
+
+---
+
+## The `ticket.md` File
+
+For every bug report submitted through the widget, the BugDetector backend generates a structured **`ticket.md`** file and stores it in file storage alongside the screenshot attachments. This agent-friendly Markdown document contains the complete captured context in a single readable file:
+
+- **Description** — the reporter's written description of the issue
+- **Category and priority** — Bug or Feature Request; Low, Medium, or High
+- **Page context** — the URL, page title, viewport dimensions, and browser user-agent at the time of capture
+- **Element data** — the targeted DOM element's selector, tag, attributes, and visible text
+- **Console logs** — the full buffered console output with timestamps, levels, and source locations
+- **API logs** — the captured network calls with methods, URLs, status codes, response times, and redacted bodies
+- **Screenshot reference** — a relative path or storage URL pointing to the annotated screenshot file(s) attached to the same ticket
+
+The `ticket.md` format is designed to be consumed by automated agents or scripts that process bug reports outside the portal — for example, to feed context into an AI triage tool or a custom notification pipeline.

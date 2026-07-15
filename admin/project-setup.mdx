@@ -1,0 +1,96 @@
+---
+title: "Create and Configure Projects in BugDetector"
+sidebarTitle: "Project Setup"
+description: "Learn how to create a BugDetector project, generate a snippet key, link it to a Backlog project, and get the embed snippet for your staging site."
+---
+
+A project connects a staging site to a Backlog project. Creating a project gives you a snippet key to embed on your site and a Backlog destination for all bug reports submitted through that key.
+
+## Creating a project
+
+<Steps>
+  <Step title="Sign in to the Admin Portal">
+    Go to your BugDetector instance URL and sign in with your Microsoft account. You must have the Admin or Superadmin role to create projects.
+  </Step>
+  <Step title="Open the New Project dialog">
+    Navigate to **Projects** in the sidebar, then click **New Project** in the top-right corner of the projects list.
+  </Step>
+  <Step title="Enter the project name">
+    Type a descriptive name for the project — for example, `Acme Staging Site`. This name is for internal reference only and is not exposed to end users.
+  </Step>
+  <Step title="Create the project">
+    Click **Create**. The portal generates a unique snippet key and displays the new project in your projects list.
+  </Step>
+</Steps>
+
+## The snippet key
+
+Once a project is created, BugDetector assigns it a unique snippet key that authenticates bug report submissions from your staging site.
+
+In the portal, the key is masked for security (e.g., `sk_••••••••••••abcd`). To copy the full key, click the **copy icon** next to the masked value — the full key is copied to your clipboard without ever being displayed on screen.
+
+### Embedding the widget
+
+Use the **Embed snippet** builder in the project settings to get a ready-to-paste `<script>` tag with your key pre-filled. Copy the output and add it to the `<head>` of your staging site:
+
+```html
+<script
+  src="https://your-bugdetector-instance.com/widget.js"
+  data-key="sk_your_snippet_key_here"
+  async
+></script>
+```
+
+The widget renders automatically on any page where the snippet is present. No additional initialization is required.
+
+### Regenerating the snippet key
+
+<Warning>
+  Regenerating your snippet key immediately invalidates the old one. Any staging sites still using the old key will stop rendering the widget and all bug submissions will fail silently. Update all embeds with the new key before or immediately after regenerating.
+</Warning>
+
+To regenerate, open the project settings and click **Regenerate Key**. Confirm the action in the dialog. The portal immediately issues a new key and masks it in the same way as the original.
+
+## Linking to Backlog
+
+Connecting a project to Backlog routes all bug report submissions to a specific Backlog project as new tickets.
+
+<Steps>
+  <Step title="Open project settings">
+    From the Projects list, click the project you want to configure.
+  </Step>
+  <Step title="Enter your Backlog base URL">
+    Under **Backlog Integration**, enter your organization's Backlog base URL — for example, `https://your-org.backlog.com`.
+  </Step>
+  <Step title="Enter your Backlog API key">
+    Paste your Backlog API key into the **API Key** field. You can generate an API key from your Backlog personal settings page.
+  </Step>
+  <Step title="Select the target Backlog project">
+    Choose the destination project from the dropdown, or type the project key directly if you know it.
+  </Step>
+  <Step title="Save the integration">
+    Click **Save**. All future bug submissions from this project's snippet key will create new tickets in the selected Backlog project.
+  </Step>
+</Steps>
+
+## Managing members
+
+You can add or remove members at the project level from the project settings page. Members added to a project are synced to the linked Backlog project by email address, ensuring their identities carry over to created tickets.
+
+For organization-wide role management — promoting users to Admin or adjusting access — use the dedicated Members page. See [Member Management](/admin/member-management).
+
+## Editing and deleting projects
+
+Click any project in the list to open its settings. From there you can:
+
+- **Rename the project** — update the display name at any time
+- **Update the Backlog mapping** — change the base URL, API key, or target Backlog project
+- **Edit redaction patterns** — adjust which fields are redacted from captured network requests
+
+To remove a project, click **Delete Project** in the project settings. BugDetector performs a **soft delete**: the project is removed from active use and its snippet key is immediately invalidated, but all historical bug reports and submission data are retained. Soft-deleted projects do not appear in the active projects list.
+
+## Privacy redaction patterns
+
+BugDetector can automatically redact sensitive field values from captured API logs before a bug report is stored. Configure which fields to redact on a per-project basis in the project settings.
+
+For full details on pattern syntax and redaction behavior, see [Privacy Redaction](/configuration/privacy-redaction).

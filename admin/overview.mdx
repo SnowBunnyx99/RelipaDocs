@@ -1,0 +1,46 @@
+---
+title: "Admin Portal Overview — BugDetector Management Dashboard"
+sidebarTitle: "Overview"
+description: "The BugDetector Admin Portal is a web dashboard where Admins manage projects, snippet keys, member roles, and Backlog integration."
+---
+
+The Admin Portal is your central hub for configuring BugDetector — create projects, generate snippet keys, map to Backlog, and manage your team, all from a browser-based dashboard.
+
+## Accessing the portal
+
+Navigate to your BugDetector instance URL (e.g., `https://your-bugdetector-instance.com`) in a modern desktop browser. Click **Sign in with Microsoft** to authenticate using your organization's Microsoft account. You'll be redirected to Microsoft's login page and returned to the portal once authentication is complete.
+
+## What you can do
+
+<CardGroup cols={2}>
+  <Card title="Projects" icon="folder" href="/admin/project-setup">
+    Create and configure projects, generate snippet keys, and link each project to a Backlog destination for bug report routing.
+  </Card>
+  <Card title="Members" icon="users" href="/admin/member-management">
+    Manage team members across your BugDetector instance and assign Member or Admin roles.
+  </Card>
+  <Card title="Sign In" icon="shield" href="/admin/sso-authentication">
+    Understand how Microsoft SSO authentication works and how your portal session is managed.
+  </Card>
+  <Card title="Bug Reports" icon="bug" href="/api-reference/reports/list">
+    View all submitted bug reports across every project in your BugDetector instance.
+  </Card>
+</CardGroup>
+
+## Role-based access
+
+What you see and can do in the Admin Portal depends on your role. BugDetector has three roles — **Member**, **Admin**, and **Superadmin**. Members who navigate to admin-only pages see a "no access" screen rather than the page content. Admins can access project configuration and member management. Superadmins have full system-wide access.
+
+For a complete breakdown of role permissions, see [Roles and Permissions](/concepts/roles-and-permissions).
+
+## Requirements
+
+<Note>
+  You need a Microsoft account in your organization's Azure AD / Microsoft Entra ID tenant. Personal Microsoft accounts (such as outlook.com or hotmail.com addresses) are not supported. Your system administrator must have configured the BugDetector app registration in your tenant before you can sign in.
+</Note>
+
+The Admin Portal supports the latest two versions of the following desktop browsers:
+
+- Google Chrome
+- Mozilla Firefox
+- Microsoft Edge

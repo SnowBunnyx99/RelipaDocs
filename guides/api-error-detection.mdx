@@ -1,0 +1,97 @@
+---
+title: "Detect and Report API Errors with BugDetector"
+sidebarTitle: "API Error Detection"
+description: "BugDetector automatically captures failed API calls, network errors, and slow responses — view details, copy as cURL, or file a Backlog ticket in one click."
+---
+
+BugDetector silently intercepts all `fetch`, `XMLHttpRequest`, and `sendBeacon` calls made by your page and flags errors as they occur. You don't need to instrument your code — the snippet hooks into these APIs automatically at load time. When something goes wrong, the error appears in the widget immediately, ready to be reviewed or submitted as a Backlog ticket with full request and response context.
+
+## Error Types Captured
+
+BugDetector classifies intercepted requests into three error categories:
+
+| Error type | Condition | Examples |
+|---|---|---|
+| **HTTP errors** | Response status `>= 400` | `400 Bad Request`, `401 Unauthorized`, `404 Not Found`, `500 Internal Server Error` |
+| **Network failures** | Request never completes | CORS policy blocks, DNS resolution failures, request timeouts, aborted requests, browser going offline |
+| **Slow responses** | Response time exceeds threshold | Any request taking longer than 3 seconds (default); configurable via `data-slow-threshold` |
+
+To change the slow response threshold, set the `data-slow-threshold` attribute on the BugDetector `<script>` tag:
+
+```html
+<script
+  src="https://cdn.bugdetector.io/snippet.js"
+  data-key="YOUR_SNIPPET_KEY"
+  data-slow-threshold="5000"
+></script>
+```
+
+The value is in milliseconds. The example above sets the threshold to 5 seconds.
+
+## The Error Badge
+
+When BugDetector captures one or more errors, a numeric badge appears on the floating widget button. The badge shows the total count of errors captured since the page loaded. It updates in real time as new errors arrive — you don't need to open the widget to know something has gone wrong.
+
+The badge count resets on page reload. If you need to clear it without reloading, open the API Errors tab and dismiss the entries manually.
+
+## Viewing the Error List
+
+Open the BugDetector widget and click the **API Errors** tab to see all captured errors. Each entry in the list shows:
+
+- **Time** — the timestamp when the request was made
+- **Method** — the HTTP verb (`GET`, `POST`, `PUT`, `DELETE`, etc.)
+- **Status** — the HTTP status code, or a label like `NETWORK_ERROR` or `SLOW` for non-HTTP failures
+- **Endpoint** — the request URL (path only, with query parameters)
+
+Entries are color-coded by severity:
+- **Red** — 5xx server errors and network failures
+- **Orange** — 4xx client errors and slow responses
+
+## Viewing Request Details
+
+Click any error entry in the list to open the full detail popup. The popup shows:
+
+- **Request** — full URL, HTTP method, all request headers (sensitive headers redacted), and request body (truncated at 32 KB for large payloads)
+- **Response** — status code, response headers, and response body (truncated at 32 KB; binary content types shown as `[binary]`)
+- **Timing** — total request duration in milliseconds from send to last byte received
+- **Copy as cURL** — a button that copies a `curl` command to your clipboard that reproduces the exact request, including headers and body, for debugging in a terminal
+
+## Submitting a Bug from an API Error
+
+<Steps>
+  <Step title="Click the error entry">
+    Open the widget, go to the **API Errors** tab, and click the entry you want to report.
+  </Step>
+  <Step title="Review the request and response details">
+    Confirm that the detail popup shows the right request. Use **Copy as cURL** if you want to test the request locally before filing the ticket.
+  </Step>
+  <Step title="Click Submit bug">
+    Click the **Submit bug** button at the bottom of the detail popup.
+  </Step>
+  <Step title="Add an optional description">
+    The description field is optional — the full API error context (URL, method, status, headers, body, timing) is included in the ticket automatically. Add a description if you want to provide additional context for your team.
+  </Step>
+  <Step title="Submit">
+    Click **Submit**. BugDetector creates a Backlog ticket containing the API error details, the current console log buffer, and a screenshot of the page at the time of submission.
+  </Step>
+</Steps>
+
+## Privacy and Redaction
+
+<Warning>
+  Sensitive headers are automatically redacted before any data leaves the browser. The following headers are **never** transmitted to the BugDetector server, in either requests or responses:
+
+  - `Authorization`
+  - `Cookie`
+  - `Set-Cookie`
+  - `X-Api-Key`
+  - `X-Auth-Token`
+
+  These headers are replaced with `[redacted]` in the captured data. You can configure additional header and body redaction patterns in the **Admin Portal** under **Privacy & Redaction**. Response bodies are truncated at 32 KB to prevent large payloads from being stored. Binary response bodies (images, fonts, compiled assets) are replaced entirely with `[binary]`.
+</Warning>
+
+## Buffer Limits
+
+<Note>
+  The API log buffer holds the most recent **60 seconds** or **100 requests**, whichever limit is reached first. When the buffer is full, the oldest entries are evicted to make room for new ones (ring buffer). No API log data is ever transmitted to BugDetector's servers unless you actively submit a bug report — the buffer lives entirely in memory in your browser tab.
+</Note>

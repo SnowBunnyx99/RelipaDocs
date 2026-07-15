@@ -1,0 +1,80 @@
+---
+title: "BugDetector REST API Reference Overview"
+sidebarTitle: "Overview"
+description: "The BugDetector REST API lets you submit bug reports, manage projects, and administer team members programmatically from any HTTP client."
+---
+
+The BugDetector REST API exposes the same operations as the Admin Portal. Use it to submit bug reports, query report history, configure projects, and manage team members from any HTTP client or automation script.
+
+## Base URL
+
+```
+https://your-bugdetector-instance.com
+```
+
+## Authentication Summary
+
+| Endpoint | Auth Method |
+|---|---|
+| `POST /api/submit` | No auth — pass `snippetKey` in the request body |
+| All other endpoints | JWT in `bd_session` cookie **or** `Authorization: Bearer <jwt>` header |
+
+## Available Endpoints
+
+**Auth**
+- `POST /api/auth/microsoft` — Initiate Microsoft SSO login (browser redirect flow)
+- `GET /api/auth/microsoft/callback` — OAuth callback; mints JWT and sets `bd_session` cookie
+
+**Projects** *(Admin or Superadmin required)*
+- `POST /api/projects` — Create a new project
+- `PATCH /api/projects/:id` — Update a project's name, Backlog integration, or redaction patterns
+- `DELETE /api/projects/:id` — Soft-delete a project and invalidate its snippet key
+- `POST /api/projects/:id/snippet-key/regenerate` — Regenerate a project's snippet key
+
+**Reports**
+- `POST /api/submit` — Submit a bug report (no auth, snippet key required)
+- `GET /api/reports` — List bug reports with optional filters *(Member+)*
+- `GET /api/reports/:id` — Get full details of a single bug report *(Member+)*
+
+**Members** *(Admin or Superadmin required)*
+- `GET /api/members` — List all team members and their roles
+- `PATCH /api/members/:id/role` — Update a member's role
+
+## Error Format
+
+All error responses follow a consistent JSON shape:
+
+```json
+{
+  "error": "A human-readable error message",
+  "details": {}
+}
+```
+
+The `details` field is included on `400 Bad Request` responses and contains field-level validation information. For all other errors, `details` is omitted or empty.
+
+| Status Code | Meaning |
+|---|---|
+| `400 Bad Request` | Invalid or missing request parameters |
+| `401 Unauthorized` | No token, expired token, or invalid snippet key |
+| `403 Forbidden` | Valid token but insufficient role for this endpoint |
+| `404 Not Found` | The requested resource does not exist |
+| `429 Too Many Requests` | Rate limit exceeded |
+| `500 Internal Server Error` | An unexpected server-side error occurred |
+
+## Rate Limits
+
+<Note>
+  `POST /api/submit` is rate-limited to **10 requests per minute per IP address**. All other endpoints are not rate-limited but require a valid JWT session.
+</Note>
+
+## Start Here
+
+<CardGroup cols={2}>
+  <Card title="Authentication" icon="key" href="/api-reference/authentication">
+    Learn how to obtain and use a Microsoft SSO JWT to authenticate your API requests.
+  </Card>
+  <Card title="Submit a Report" icon="bug" href="/api-reference/reports/submit">
+    Explore the unauthenticated submit endpoint used by the BugDetector widget.
+  </Card>
+</CardGroup>

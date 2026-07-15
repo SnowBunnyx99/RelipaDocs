@@ -1,0 +1,75 @@
+---
+title: "Report Bugs by Pinning Page Elements"
+sidebarTitle: "Element Pinning"
+description: "Use BugDetector's element pinning mode to drop a pin on any page element and auto-capture its CSS selector, styles, and layout data with your bug report."
+---
+
+Element pinning is the core BugDetector workflow. Click any element on your staging page and instantly capture its full context — CSS selector, computed styles, bounding box, parent chain, and more — alongside a screenshot, console logs, and API logs, all bundled into a single Backlog ticket without leaving the browser.
+
+## Entering Capture Mode
+
+<Steps>
+  <Step title="Open the BugDetector widget">
+    Click the floating BugDetector button in the corner of the page. The widget menu appears with the available capture options.
+  </Step>
+  <Step title="Activate the pin tool">
+    Click the pin or crosshair icon in the widget menu. The page dims slightly and your cursor changes to a crosshair, indicating that capture mode is active.
+  </Step>
+  <Step title="Hover to preview elements">
+    Move your cursor over the page. Each element you hover over is highlighted with a colored outline, and a tooltip appears showing the element's HTML tag and CSS selector. This helps you confirm you're targeting the right element before you commit.
+  </Step>
+  <Step title="Click to place a pin">
+    Click the element you want to report. A pin marker is dropped on the element and the bug report popup opens automatically with the captured element data pre-loaded.
+  </Step>
+</Steps>
+
+## The Bug Report Popup
+
+After you place a pin, a popup opens on the right side of the screen. The top section displays the captured element data — everything BugDetector recorded at the moment you clicked. Below that is the report form:
+
+- **Description** — a free-text field where you describe the bug. Be as specific as you like; the element data provides the technical context automatically.
+- **Priority** — a dropdown with Low, Medium, High, and Critical options. See the [Priority guide](#priority-guide) below for definitions.
+- **Category** — choose between Bug and Feature Request to help your team triage the ticket correctly.
+
+<Tip>
+  You can annotate the screenshot before submitting. After the popup opens, click **Edit screenshot** to open the annotation tools and draw rectangles, arrows, or freehand marks directly on the captured image.
+</Tip>
+
+## Submitting the Report
+
+When you click **Submit**, BugDetector performs the following actions in sequence:
+
+1. Captures a screenshot of the current page with the pin marker baked into the image.
+2. Attaches the current console log buffer (up to the last 30 seconds or 200 entries).
+3. Attaches the current API log buffer (up to the last 60 seconds or 100 requests).
+4. Creates a Backlog ticket with the element data, your description, priority, category, screenshot, and attached logs.
+5. Displays a confirmation banner inside the widget showing the ticket ID and a direct link to the newly created ticket.
+
+The page is never reloaded during this process. You can continue browsing or submit another report immediately.
+
+## What Element Data Is Captured
+
+BugDetector records the following information about the pinned element at the exact moment you click:
+
+| Field | Description |
+|---|---|
+| **CSS Selector** | A unique CSS selector path that identifies the element in the DOM |
+| **Tag Name** | The HTML tag, e.g. `button`, `div`, `input` |
+| **Class List** | All CSS classes applied to the element at capture time |
+| **Text Content** | The visible text content of the element, trimmed of excess whitespace |
+| **Computed Styles** | Key computed CSS properties (dimensions, colors, font, position, visibility) |
+| **Bounding Box** | The element's position and dimensions: `x`, `y`, `width`, `height` in pixels relative to the viewport |
+| **Parent Chain** | The ancestor elements from the pinned element up to `<body>`, shown as tag + class pairs |
+
+All of this data is embedded directly in the Backlog ticket description, making it reproducible without needing a screen recording.
+
+## Priority Guide
+
+Use the following definitions to keep your team's backlog consistent:
+
+| Priority | When to use |
+|---|---|
+| **Low** | Cosmetic issues, minor copy errors, or edge-case behaviour that does not affect core functionality |
+| **Medium** | A feature works but with noticeable problems — layout shifts, slow interactions, incorrect data displayed |
+| **High** | A key user flow is broken or significantly degraded; affects a meaningful portion of users |
+| **Critical** | The application is unusable, data is at risk, or a production deployment is blocked |

@@ -1,0 +1,114 @@
+---
+title: "Embedding the BugDetector Widget on Your Site"
+sidebarTitle: "Installation"
+description: "Learn how to embed the BugDetector JS snippet on your staging site and configure it to connect to your project."
+---
+
+The BugDetector widget is delivered as a single JavaScript file hosted by your BugDetector instance. The entire snippet core weighs under 50 KB gzipped, so it has a negligible impact on your staging site's load time. The widget is fully isolated via the browser's **Shadow DOM** — its styles and scripts are scoped inside a shadow root and cannot interfere with your host application's CSS or JavaScript, and vice versa.
+
+## Basic embed
+
+Add the following `<script>` tag to the `<head>` of every page on your staging site where you want the widget available. Replace `your-bugdetector-instance.com` with your deployment hostname and `YOUR_SNIPPET_KEY` with the key from your project settings.
+
+```html
+<script
+  src="https://your-bugdetector-instance.com/widget.js"
+  data-key="YOUR_SNIPPET_KEY"
+  async
+></script>
+```
+
+Place this tag **before other scripts** in `<head>`. BugDetector patches `window.fetch`, `XMLHttpRequest`, and `console` at initialization — any scripts that execute before the widget loads will not have their network activity or console output captured in bug reports.
+
+## Configuration attributes
+
+Customize the widget's behavior by adding `data-*` attributes to the script tag. Only `data-key` is required; all other attributes are optional.
+
+<ParamField path="data-key" type="string" required>
+  Your project's snippet key, copied from **Project Settings** in the Admin Portal. This identifies which Backlog project receives the filed tickets and authorizes the widget to submit reports.
+</ParamField>
+
+<ParamField path="data-position" type="string" default="bottom-right">
+  Controls where the floating BugDetector button appears on the page. Accepted values:
+
+  - `bottom-right` *(default)*
+  - `bottom-left`
+  - `top-right`
+  - `top-left`
+</ParamField>
+
+<ParamField path="data-theme" type="string" default="auto">
+  Sets the color theme of the widget UI. Accepted values:
+
+  - `auto` *(default)* — follows the host page's `prefers-color-scheme` media query
+  - `light` — always use the light theme
+  - `dark` — always use the dark theme
+</ParamField>
+
+<ParamField path="data-slow-threshold" type="number" default="3000">
+  The number of milliseconds after which an in-flight API call is flagged as slow and highlighted in the network log attached to bug reports. Set a lower value (e.g. `1000`) for performance-sensitive environments, or a higher value to reduce noise. Accepts any positive integer.
+</ParamField>
+
+A fully configured tag might look like this:
+
+```html
+<script
+  src="https://your-bugdetector-instance.com/widget.js"
+  data-key="YOUR_SNIPPET_KEY"
+  data-position="bottom-left"
+  data-theme="dark"
+  data-slow-threshold="1500"
+  async
+></script>
+```
+
+## CSP requirements
+
+<Warning>
+  If your staging site sets a **Content Security Policy** (CSP) header or `<meta http-equiv="Content-Security-Policy">` tag, you must explicitly allow BugDetector's resources or the widget will be blocked by the browser.
+
+  At minimum, add your BugDetector instance hostname to `script-src`, `connect-src`, and `img-src`. For example:
+
+  ```
+  script-src 'self' https://your-bugdetector-instance.com;
+  connect-src 'self' https://your-bugdetector-instance.com;
+  img-src 'self' data: https://your-bugdetector-instance.com;
+  ```
+
+  See the [CSP Directives guide](/configuration/csp-directives) for the full list of required directives, including those needed for screenshot capture and OCR.
+</Warning>
+
+## What loads when
+
+BugDetector is designed to minimize impact on your staging site's performance. Loading is split into two phases:
+
+**At page load** — the snippet core (`< 50 KB` gzipped) loads immediately. This file patches `fetch`, `XHR`, and `console`, registers the floating button, and starts buffering console and network events. No UI is rendered yet.
+
+**On first widget open** — when a tester clicks the floating button for the first time, BugDetector lazy-loads the remaining modules in parallel:
+
+- **Annotation tools** — drawing, highlighting, and text overlay for screenshot markup
+- **Screenshot library** — [html2canvas](https://html2canvas.hertzen.com/) for capturing the current page view
+- **OCR engine** — used only when the tester chooses to import an image; not loaded otherwise
+
+This means the only cost on every page load is the core 50 KB bundle. The heavier dependencies are fetched on demand and cached by the browser after the first use.
+
+## Verifying the embed
+
+After adding the script tag, load your staging site and open the browser's developer console. You should see:
+
+```
+[BugDetector] Widget ready — project: YOUR_PROJECT_NAME
+```
+
+This confirms the widget loaded, the snippet key was validated, and the floating button is active.
+
+If you see either of the following messages instead, check the corresponding cause:
+
+| Message | Cause |
+|---|---|
+| `[BugDetector] Invalid or revoked snippet key` | The key is incorrect, the project was deleted, or the project was disabled in the Admin Portal. Generate a new key from **Project Settings**. |
+| `[BugDetector] Could not reach instance` | The widget file loaded but cannot connect to your BugDetector instance. Check that your instance is running and that `connect-src` in your CSP allows the hostname. |
+
+<Tip>
+  If the floating button doesn't appear but you see no console errors, check whether your host page's CSS sets `z-index` rules that could be stacking above the widget's shadow host element. The widget renders at `z-index: 2147483647` by default, but a CSS `isolation: isolate` on a parent element can create a new stacking context that overrides it.
+</Tip>

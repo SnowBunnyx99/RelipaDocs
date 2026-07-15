@@ -1,0 +1,79 @@
+---
+title: "Required CSP Directives for BugDetector Widget"
+sidebarTitle: "CSP Directives"
+description: "Configure your Content Security Policy to allow BugDetector's widget to load, capture screenshots, and submit reports from your staging site."
+---
+
+If your staging site uses a Content Security Policy, you need to add a few directives to allow BugDetector to function. The widget detects CSP blocking and displays a warning message instead of failing silently — so you'll always know when something is blocked rather than wondering why the widget isn't working.
+
+## CSP detection
+
+<Note>
+  If BugDetector detects that a CSP is blocking it, it displays a warning message in the widget UI with instructions. Check your browser's developer tools console for `[BugDetector] CSP blocked:` messages to identify which directives are missing.
+</Note>
+
+## Required directives
+
+Add the following directives to your existing Content Security Policy. If you don't have a CSP yet, these form the minimum policy needed for BugDetector to function correctly.
+
+```text
+script-src 'self' https://your-bugdetector-instance.com;
+connect-src 'self' https://your-bugdetector-instance.com;
+img-src 'self' data: blob: https://your-bugdetector-instance.com;
+worker-src blob:;
+frame-src 'self';
+```
+
+Replace `https://your-bugdetector-instance.com` with your actual BugDetector instance URL.
+
+## What each directive allows
+
+| Directive | Purpose |
+|---|---|
+| `script-src` | Loads the widget JS from your BugDetector server |
+| `connect-src` | Allows the widget to POST bug reports and fetch project config |
+| `img-src data: blob:` | Allows html2canvas screenshot data URIs and blob URLs |
+| `worker-src blob:` | Allows the OCR Web Worker to run |
+| `frame-src` | Allows the Shadow DOM widget frame |
+
+## Pixel-perfect capture
+
+<Info>
+  The Screen Capture API (`getDisplayMedia`) does not require additional CSP directives — it is a browser-native API. No extra directives are needed to enable Pixel-perfect capture mode.
+</Info>
+
+## Adding the directives
+
+You can apply your Content Security Policy in one of two ways:
+
+**HTTP response header** (recommended) — set the `Content-Security-Policy` header in your server or CDN configuration. This is the most flexible method and supports all CSP directives.
+
+**Meta tag** — add a `<meta>` tag inside the `<head>` of your HTML document:
+
+```html
+<head>
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="
+      script-src 'self' https://your-bugdetector-instance.com;
+      connect-src 'self' https://your-bugdetector-instance.com;
+      img-src 'self' data: blob: https://your-bugdetector-instance.com;
+      worker-src blob:;
+      frame-src 'self';
+    "
+  />
+</head>
+```
+
+Replace `https://your-bugdetector-instance.com` with your actual BugDetector instance URL before deploying.
+
+## Testing your policy
+
+After applying the directives, verify the configuration is correct:
+
+1. Open your staging site in the browser
+2. Open **DevTools → Console** (press `F12` or `Cmd+Option+J`)
+3. Reload the page
+4. Scan the console for any messages starting with `[BugDetector]`
+
+If you see no `[BugDetector] CSP blocked:` messages and the widget renders as expected, your policy is correctly configured. If violations still appear, cross-reference the blocked directive with the table above and add the missing entry to your policy.

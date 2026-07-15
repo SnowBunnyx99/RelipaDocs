@@ -1,0 +1,83 @@
+---
+title: "PATCH /api/members/:id/role — Update Member Role"
+sidebarTitle: "Update Role"
+description: "PATCH /api/members/:id/role — change a member's role to Member or Admin. Admins can assign Member; Superadmins can assign Admin or Member."
+---
+
+Update the role of a team member by sending a `PATCH` request to `/api/members/:id/role`. The roles you can assign depend on your own role — Admins can only demote to Member, while Superadmins can promote to Admin or demote to Member.
+
+## Request
+
+**Method:** `PATCH`  
+**URL:** `/api/members/:id/role`  
+**Auth:** Admin or Superadmin JWT required
+
+<ParamField path="id" type="string" required>
+  The unique ID of the user whose role you want to update. Retrieve this from `GET /api/members`.
+</ParamField>
+
+<ParamField body="role" type="string" required>
+  The new role to assign. Must be exactly one of: `"Member"` or `"Admin"`. See the role assignment table below for which values your role allows.
+</ParamField>
+
+## Who Can Assign What
+
+| Your Role | Roles You Can Assign |
+|---|---|
+| Admin | `Member` only |
+| Superadmin | `Member`, `Admin` |
+| Anyone | `Superadmin` — **not assignable via API** |
+
+<Warning>
+  Attempting to demote or change the Superadmin account's role returns `403 Forbidden`. The Superadmin role is not assignable and cannot be changed via the API.
+</Warning>
+
+### Example Request
+
+```http
+PATCH /api/members/usr_k8Yw3cBT/role HTTP/1.1
+Host: your-bugdetector-instance.com
+Authorization: Bearer <jwt>
+Content-Type: application/json
+
+{ "role": "Admin" }
+```
+
+## Response
+
+### 200 OK
+
+Returns the updated member object with their new role applied.
+
+<ResponseField name="id" type="string">
+  The unique identifier for the user.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The user's display name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's email address.
+</ResponseField>
+
+<ResponseField name="role" type="string">
+  The user's newly assigned role: `"Member"` or `"Admin"`.
+</ResponseField>
+
+```json
+{
+  "id": "usr_k8Yw3cBT",
+  "name": "Carol White",
+  "email": "carol@acme.com",
+  "role": "Admin"
+}
+```
+
+## Errors
+
+| Status Code | Cause |
+|---|---|
+| `401 Unauthorized` | No JWT provided or the token has expired |
+| `403 Forbidden` | Your role does not permit the requested assignment, or the target user is the Superadmin |
+| `404 Not Found` | No user exists with the given `:id` |

@@ -1,0 +1,73 @@
+---
+title: "Configure Privacy Redaction for API Log Capture"
+sidebarTitle: "Privacy Redaction"
+description: "Control which headers and JSON body keys are automatically redacted from API logs before BugDetector transmits them to your server."
+---
+
+BugDetector captures API request and response data to provide debugging context in bug reports. Sensitive fields are redacted client-side — before any data leaves the browser — to prevent credential leakage. This page explains what is always redacted, how body truncation works, and how to configure additional custom patterns for your project.
+
+## Always-redacted fields
+
+<Note>
+  The following headers are always redacted automatically, regardless of your project settings. They are replaced with `[redacted]` in all bug reports — you do not need to configure these manually:
+
+  - `Authorization`
+  - `Cookie`
+  - `Set-Cookie`
+  - `X-Api-Key`
+  - `X-Auth-Token`
+</Note>
+
+## Body truncation
+
+<Note>
+  Response and request bodies are truncated at **32 KB**. Binary content-types (images, PDFs, video, audio, and other non-text formats) are replaced with the placeholder `[binary]` and are never transmitted to the BugDetector server.
+</Note>
+
+## Configuring custom redaction patterns
+
+In addition to the always-redacted headers above, you can define custom key patterns in the Admin Portal. Patterns match against HTTP header names **and** JSON body key names, so a single pattern covers both.
+
+<Steps>
+  <Step title="Sign in to the Admin Portal">
+    Navigate to your BugDetector instance and sign in with an Admin or Superadmin account.
+  </Step>
+  <Step title="Open your project settings">
+    From the Projects list, click the project you want to configure, then click **Settings**.
+  </Step>
+  <Step title='Navigate to "Privacy Redaction"'>
+    In the project settings sidebar, select **Privacy Redaction**.
+  </Step>
+  <Step title="Enter key patterns to redact">
+    Type the key patterns you want to redact. Patterns match against HTTP header names and JSON body key names using a case-insensitive substring match. Add one pattern per line.
+  </Step>
+  <Step title="Save your changes">
+    Click **Save**. Your patterns are applied immediately to all subsequent submissions from this project. Existing reports are not retroactively redacted.
+  </Step>
+</Steps>
+
+## Pattern examples
+
+Patterns use case-insensitive substring matching — a pattern of `token` will match `token`, `access_token`, `refresh_token`, and any other field whose name contains the string `token`.
+
+| Pattern | Matches | Example field names |
+|---|---|---|
+| `api_key` | Any header or JSON key named exactly `api_key` | `api_key` |
+| `token` | Any field whose name contains `token` | `token`, `access_token`, `refresh_token`, `id_token` |
+| `password` | Any field whose name contains `password` | `password`, `new_password`, `confirm_password` |
+| `secret` | Any field whose name contains `secret` | `secret`, `client_secret`, `webhook_secret` |
+| `ssn` | Any field whose name contains `ssn` | `ssn`, `user_ssn` |
+
+Design your patterns to be broad enough to catch variants but narrow enough to avoid over-redacting useful debugging data.
+
+## Where redaction happens
+
+<Warning>
+  Redaction occurs entirely in the browser, before the data is sent to BugDetector. However, the widget cannot redact data from `console.log` calls — avoid logging sensitive values to the console on instrumented pages. Any value printed to the console is captured as-is in the bug report's console log.
+</Warning>
+
+## Impact on reports
+
+<Info>
+  Redacted fields appear as `[redacted]` in the bug report and in the Backlog ticket. Developers will see the field name but not the value. This preserves the structural context of the request or response while protecting the sensitive data.
+</Info>

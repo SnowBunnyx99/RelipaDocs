@@ -1,0 +1,55 @@
+---
+title: "Sign In to BugDetector with Microsoft SSO"
+sidebarTitle: "SSO Sign-In"
+description: "BugDetector uses Microsoft SSO (Azure AD / Entra ID) for Admin Portal authentication. Learn how sign-in works and how sessions are managed."
+---
+
+The BugDetector Admin Portal uses Microsoft SSO to authenticate team members. You sign in with your organization's Microsoft account — no separate BugDetector password needed. As long as your account exists in your organization's Azure AD / Microsoft Entra ID tenant, you're ready to sign in.
+
+## Signing in
+
+<Steps>
+  <Step title="Go to your BugDetector instance">
+    Open your BugDetector instance URL (e.g., `https://your-bugdetector-instance.com`) in a supported desktop browser.
+  </Step>
+  <Step title="Click Sign in with Microsoft">
+    On the landing page, click the **Sign in with Microsoft** button to begin authentication.
+  </Step>
+  <Step title="Sign in on Microsoft's login page">
+    You're redirected to Microsoft's login page. Sign in with your **work Microsoft account** — the one associated with your organization's Azure AD / Entra ID tenant.
+  </Step>
+  <Step title="Return to BugDetector">
+    After successful authentication, Microsoft redirects you back to the BugDetector Admin Portal automatically.
+  </Step>
+  <Step title="Access the portal">
+    You're now signed in. Your role — Member, Admin, or Superadmin — is applied automatically based on what your Admin or Superadmin has assigned to your account.
+  </Step>
+</Steps>
+
+## Session duration
+
+<Note>
+  Your session lasts **8 hours** from the time you sign in. After that, your session expires and you'll be prompted to sign in again the next time you perform an action in the portal. Your work is not lost — simply re-authenticate and continue where you left off.
+</Note>
+
+## Supported accounts
+
+<Warning>
+  Only organizational Microsoft accounts from your configured Azure AD / Microsoft Entra ID tenant are supported. Personal Microsoft accounts — including accounts ending in `@outlook.com`, `@hotmail.com`, `@live.com`, or similar — cannot be used to sign in to BugDetector. If your sign-in attempt fails, confirm with your system administrator that you are using your work account and that your tenant is correctly configured.
+</Warning>
+
+## Your role
+
+Your role in BugDetector determines what you can access in the Admin Portal. Roles are managed by your Admin or Superadmin — you cannot assign your own role.
+
+When you sign in for the first time, BugDetector automatically assigns you the **Member** role. As a Member, you can view bug reports and submit bugs via the widget, but admin-only pages will show a "no access" screen. If you need Admin access, contact your Admin or Superadmin and ask them to update your role from the [Members page](/admin/member-management).
+
+## JS snippet — no login required
+
+<Info>
+  Submitting bug reports via the BugDetector widget on your staging site does **not** require signing in to the Admin Portal. The widget authenticates using a snippet key embedded in the `<script>` tag — your user account is not involved in that flow at all. Microsoft SSO is only required to access the Admin Portal and the REST API.
+</Info>
+
+## Signing out
+
+To end your session, click your **profile icon** in the top-right corner of the Admin Portal and select **Sign out**. Your session cookie is cleared immediately. You'll be returned to the sign-in page.

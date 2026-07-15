@@ -1,0 +1,131 @@
+{
+  "projectType": "saas",
+  "projectName": "BugDetector",
+  "projectDescription": "BugDetector is a JS-snippet-powered bug capture widget that lets QA teams pin elements, annotate screenshots, and auto-attach console and API logs to Backlog tickets — all without leaving the page.",
+  "theme": "luma",
+  "primaryColor": "#ef7025",
+  "lightColor": "#eec9bc",
+  "darkColor": "#4fa1ab",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/how-it-works",
+              "concepts/projects-and-keys",
+              "concepts/roles-and-permissions"
+            ]
+          },
+          {
+            "group": "Capturing Bugs",
+            "pages": [
+              "guides/element-pinning",
+              "guides/screenshot-annotation",
+              "guides/import-screenshots",
+              "guides/api-error-detection",
+              "guides/console-log-capture"
+            ]
+          },
+          {
+            "group": "Admin Portal",
+            "pages": [
+              "admin/overview",
+              "admin/project-setup",
+              "admin/member-management",
+              "admin/sso-authentication"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/csp-directives",
+              "configuration/privacy-redaction",
+              "configuration/backlog-integration"
+            ]
+          },
+          {
+            "group": "Troubleshooting",
+            "pages": [
+              "troubleshooting/common-issues",
+              "troubleshooting/csp-errors"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/overview",
+              "api-reference/authentication"
+            ]
+          },
+          {
+            "group": "Projects",
+            "pages": [
+              "api-reference/projects/create",
+              "api-reference/projects/update",
+              "api-reference/projects/delete"
+            ]
+          },
+          {
+            "group": "Bug Reports",
+            "pages": [
+              "api-reference/reports/submit",
+              "api-reference/reports/list",
+              "api-reference/reports/get"
+            ]
+          },
+          {
+            "group": "Members",
+            "pages": [
+              "api-reference/members/list",
+              "api-reference/members/update-role"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "JS snippet embed with Shadow DOM isolation (no CSS/JS leakage)",
+    "Element pinning with crosshair capture mode and element inspector tooltip",
+    "Screenshot capture with annotation tools (rectangle, arrow, freehand, text)",
+    "Automatic console log capture in a rolling 30-second / 200-entry ring buffer",
+    "Automatic API error detection for fetch, XHR, and sendBeacon with full request/response detail",
+    "OCR-powered screenshot import with URL auto-detection",
+    "Multi-image import — up to 10 images per report with a review list UI",
+    "One-click Backlog ticket creation with all context auto-attached",
+    "Admin Portal (Next.js) for project setup, snippet key management, and member roles",
+    "Microsoft SSO (Azure AD / Entra ID) for admin authentication",
+    "Sensitive data redaction before transmission (headers, cookies, configurable patterns)",
+    "In-memory retry queue with exponential backoff for failed submissions",
+    "Automatic server-side copy of all reports with 90-day retention"
+  ],
+  "publicApiSurface": [
+    "POST /api/auth/microsoft — initiate Microsoft SSO login",
+    "GET  /api/auth/microsoft/callback — OAuth callback, mints JWT, sets bd_session cookie",
+    "POST /api/projects — create a project (Admin)",
+    "PATCH /api/projects/:id — update project name, Backlog mapping, redaction patterns (Admin)",
+    "DELETE /api/projects/:id — soft-delete a project (Admin)",
+    "POST /api/projects/:id/snippet-key/regenerate — regenerate snippet key (Admin)",
+    "POST /api/submit — submit a bug report (no auth, snippet key required)",
+    "GET  /api/reports — list bug reports (Member+)",
+    "GET  /api/reports/:id — get a single bug report (Member+)",
+    "GET  /api/members — list team members (Admin)",
+    "PATCH /api/members/:id/role — update a member's role (Admin/Superadmin)"
+  ]
+}

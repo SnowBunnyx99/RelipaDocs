@@ -1,0 +1,70 @@
+---
+title: "Automatic Console Log Capture for Bug Reports"
+sidebarTitle: "Console Logs"
+description: "BugDetector automatically captures console logs, warnings, errors, and unhandled exceptions and attaches them to every bug report you submit."
+---
+
+Every bug report you submit includes a snapshot of recent console activity — no extra steps needed. BugDetector captures console output silently in the background from the moment the snippet loads, and attaches the buffer to your Backlog ticket automatically when you hit Submit.
+
+## What Is Captured
+
+BugDetector hooks into the following console methods and global error handlers:
+
+| Source | Level | Notes |
+|---|---|---|
+| `console.log` | INFO | Standard log output |
+| `console.info` | INFO | Informational messages |
+| `console.debug` | INFO | Debug-level messages |
+| `console.warn` | WARN | Warning messages |
+| `console.error` | ERROR | Explicit error output |
+| Unhandled exceptions (`window.onerror`) | ERROR | Runtime errors not caught by a try/catch |
+| Unhandled promise rejections (`window.onunhandledrejection`) | ERROR | Rejected promises without a `.catch()` handler |
+
+Each captured entry includes the following fields:
+
+- **Level** — INFO, WARN, or ERROR
+- **Timestamp** — the exact time the log was emitted (millisecond precision)
+- **Message** — the full log message, serialized to a string
+- **Stack trace** — included where the browser provides one (errors and unhandled exceptions always include a stack; `console.log` generally does not)
+- **Source file and line number** — the file path and line from the stack trace where the log originated
+
+## How the Buffer Works
+
+<Note>
+  BugDetector maintains a rolling ring buffer of the last **30 seconds** or **200 entries**, whichever limit is reached first. When the buffer is full, the oldest entries are dropped automatically to make room for new ones. No console data is ever transmitted to BugDetector's servers unless you actively submit a bug report — the entire buffer lives in memory in your browser tab.
+</Note>
+
+The ring buffer means that if you submit a bug after a lot of console activity, you get the most recent and most relevant entries rather than entries from minutes ago. If your application is particularly verbose, consider whether any noisy `console.log` calls can be removed or reduced to keep the buffer useful.
+
+## How Console Logs Appear in Backlog
+
+When you submit a bug report, BugDetector serializes the entire buffer into a structured log and attaches it to the Backlog ticket. Each entry appears in chronological order with its level, timestamp, message, and stack trace (where available). The log is formatted for readability so your team can scan it quickly without needing to parse raw JSON.
+
+The console log attachment is included on all report types — element pinning reports, screenshot reports, and API error reports — as long as the bug is submitted from a live browser session.
+
+## Privacy
+
+<Info>
+  Console logs are captured exactly as your page emits them. BugDetector does not filter, transform, or redact console output by default. If your application code logs sensitive data — API tokens, passwords, personal information — those values will be included in the captured buffer and transmitted when a bug is submitted.
+
+  Avoid logging sensitive data to the console on pages where the BugDetector widget is embedded. Alternatively, configure filtering rules in the Admin Portal under **Privacy & Redaction** to strip specific patterns from captured console messages before they are sent. See [`/configuration/privacy-redaction`](/configuration/privacy-redaction) for setup instructions.
+</Info>
+
+## Ensuring Early Capture
+
+<Tip>
+  Place the BugDetector `<script>` tag **before all other scripts** in the `<head>` of your page. This ensures the snippet can hook into `console` and the global error handlers before any of your application code runs. Without this, errors thrown during app initialization — before the snippet loads — will not be captured.
+
+  ```html
+  <head>
+    <!-- BugDetector must come first -->
+    <script
+      src="https://cdn.bugdetector.io/snippet.js"
+      data-key="YOUR_SNIPPET_KEY"
+    ></script>
+
+    <!-- Your app scripts follow -->
+    <script src="/app.js"></script>
+  </head>
+  ```
+</Tip>

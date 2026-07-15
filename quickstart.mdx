@@ -1,47 +1,79 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with BugDetector in 5 Minutes"
+sidebarTitle: "Quickstart"
+description: "Embed the BugDetector widget on your staging site and file your first Backlog bug ticket in under 5 minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This guide walks you through embedding the BugDetector widget on your staging site and submitting your first Backlog ticket. You'll need a running BugDetector instance and Admin access to the Admin Portal to generate a snippet key. If your instance isn't deployed yet, contact your system administrator to get it set up first.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Get your snippet key">
+    Every project in BugDetector has a unique snippet key that identifies where bug reports should be filed.
 
-    ```bash
-    npm install your-package
-    ```
+    1. Open your BugDetector instance in a browser and sign in with your Microsoft account.
+    2. In the Admin Portal, navigate to **Projects** in the left sidebar.
+    3. Click **New Project**, give it a name, and select the Backlog project you want tickets filed in.
+    4. After the project is created, open its **Settings** tab and copy the value under **Snippet Key**.
+
+    Keep this key handy — you'll paste it into the script tag in the next step.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+  <Step title="Embed the snippet">
+    Paste the following `<script>` tag into the `<head>` of your staging site, replacing `YOUR_SNIPPET_KEY` with the key you copied:
 
-    ```bash
-    your-cli init
+    ```html
+    <script
+      src="https://your-bugdetector-instance.com/widget.js"
+      data-key="YOUR_SNIPPET_KEY"
+      async
+    ></script>
     ```
+
+    Replace `your-bugdetector-instance.com` with the hostname of your self-hosted BugDetector deployment.
+
+    <Note>
+      Place this tag **before** other scripts in your `<head>`. BugDetector hooks into `fetch`, `XMLHttpRequest`, and `console` at load time — scripts that run earlier won't have their network calls or log output captured.
+    </Note>
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+  <Step title="Open the widget">
+    Load your staging site in Chrome, Firefox, or Edge. You'll see a small floating **BugDetector** button in the bottom-right corner of the page.
 
-    ```bash
-    your-cli start
-    ```
+    Click the button to open the capture menu. The menu gives you three options:
+
+    - **Pin element** — anchor the report to a specific page element
+    - **Annotate screenshot** — mark up the current view and describe the issue
+    - **Import image** — upload a screenshot from your file system (OCR extracts visible text automatically)
+  </Step>
+  <Step title="Capture your first bug">
+    Let's use element pinning to capture a bug:
+
+    1. Click the **pin icon** in the capture menu. The cursor changes to a crosshair.
+    2. Hover over the element that has the problem — it highlights as you move.
+    3. Click the element to place a pin. A sidebar panel opens on the right.
+    4. Enter a short **title** and a **description** of the bug.
+    5. Set a **priority** (Critical, High, Medium, or Low).
+    6. Review the attached console log and API errors in the **Context** tab — remove anything you don't want included.
+    7. Click **Submit**.
+  </Step>
+  <Step title="View the ticket in Backlog">
+    After you click Submit, BugDetector sends the report to your BugDetector instance, which creates a ticket in the linked Backlog project.
+
+    The widget shows a confirmation panel with:
+
+    - The **Backlog ticket ID** (e.g. `MYPROJECT-42`)
+    - A **direct link** to open the ticket in Backlog
+    - A summary of the attached context (screenshot, console lines captured, API errors found)
+
+    Open the link and you'll find the full report in Backlog — element selector, annotated screenshot, console dump, and network log all attached.
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Next steps
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Element Pinning" icon="crosshairs" href="/guides/element-pinning">
+    Learn how BugDetector captures element data, how to refine your pins, and how that data surfaces in the Backlog ticket.
+  </Card>
+  <Card title="Admin Portal Setup" icon="sliders" href="/admin/project-setup">
+    Configure your project settings, customize Backlog ticket templates, and manage team member access.
+  </Card>
+</CardGroup>

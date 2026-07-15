@@ -1,0 +1,69 @@
+---
+title: "User Roles and Permissions in BugDetector"
+sidebarTitle: "Roles & Permissions"
+description: "BugDetector has three roles — Member, Admin, and Superadmin — each with specific permissions for bug reporting, project configuration, and user management."
+---
+
+BugDetector uses **role-based access control** to determine who can submit bug reports, who can configure projects, and who can manage the team. Every authenticated user has exactly one role — Member, Admin, or Superadmin — and that role controls which portal pages they can visit and which API operations they can perform. Role assignment happens in the Admin Portal and takes effect immediately without requiring a re-login.
+
+---
+
+## Roles Overview
+
+| Role | Permissions |
+|---|---|
+| **Member** | View bug reports in the Admin Portal; submit bugs via the JS snippet widget |
+| **Admin** | All Member permissions, plus: create and configure projects, generate and regenerate snippet keys, manage Members (invite, assign role, remove), configure Backlog mapping, set privacy redaction patterns |
+| **Superadmin** | All Admin permissions, plus: promote Members to Admin or demote Admins to Member, manage system-wide settings; the Superadmin account cannot be demoted |
+
+---
+
+## Superadmin
+
+<Note>
+  The **Superadmin** account is designated at deployment time by your system administrator — typically the person who installs and configures the BugDetector backend. It cannot be demoted, reassigned, or transferred through the portal UI or the REST API. There is **exactly one Superadmin** per BugDetector installation. If you need to change the Superadmin identity, contact your system administrator to update the deployment configuration directly.
+</Note>
+
+---
+
+## JS Snippet Submissions
+
+<Info>
+  Submitting a bug report through the widget does **not** require a BugDetector account, a role, or a login of any kind. The **snippet key** embedded in the `<script>` tag is the only credential the widget needs. Roles and JWT authentication apply exclusively to the Admin Portal and the Backend REST API — they have no bearing on widget submissions.
+</Info>
+
+This means QA testers, external stakeholders, or anyone with access to your staging site can report bugs without being added to your BugDetector team. If you want to restrict who can reach the staging site itself, use network-level controls (VPN, IP allowlist) rather than BugDetector roles.
+
+---
+
+## Role Assignment
+
+Role changes are made by users with sufficient privilege:
+
+- **Superadmin** can promote any Member to Admin, or demote any Admin back to Member.
+- **Admins** can grant the Member role when inviting a new user to a project, but cannot promote users to Admin.
+- **Superadmin is not an assignable role** — it does not appear as an option in the role-assignment dropdown anywhere in the portal UI or the API.
+
+When a user's role changes, the updated role is reflected in their next authenticated request. Existing portal sessions that are still within the 8-hour JWT window continue to use the role encoded in the original token until the session expires or the user logs out and back in.
+
+---
+
+## Portal Access by Role
+
+| Role | Accessible Portal Areas |
+|---|---|
+| **Member** | Bug reports list; own submission details |
+| **Admin** | Full portal, including project configuration, member management, Backlog mapping, and snippet key management — except system-wide settings |
+| **Superadmin** | Full portal, including system-wide settings and Admin promotion/demotion |
+
+Members who navigate to Admin-only pages (such as project settings or member management) are shown a **"no access"** screen rather than an error page. They are not redirected or logged out.
+
+---
+
+## Managing Roles
+
+Assign and update roles from the member management section of the Admin Portal.
+
+<Card title="Member Management" href="/admin/member-management">
+  Invite team members, assign roles, and remove access from the Admin Portal.
+</Card>

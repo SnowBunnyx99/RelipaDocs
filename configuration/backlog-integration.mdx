@@ -1,0 +1,71 @@
+---
+title: "Connect BugDetector to Your Backlog Project"
+sidebarTitle: "Backlog Integration"
+description: "Link BugDetector projects to Backlog, configure API access, and understand how bug reports become tickets with screenshots and log attachments."
+---
+
+BugDetector sends every bug report to Backlog as a ticket. Each BugDetector project maps to one Backlog project — configure the mapping once in the Admin Portal and all submissions from that snippet key go to the right place automatically. This page explains what gets created in Backlog, how to set up the connection, and what happens when Backlog is temporarily unreachable.
+
+## What BugDetector creates in Backlog
+
+Each submitted bug report produces the following in your Backlog project:
+
+| Field / Attachment | Description |
+|---|---|
+| **Ticket title** | Derived from the bug report summary, truncated to Backlog's title limit |
+| **Description body** | Structured text including page URL, element info, and the reporter's summary |
+| **Category** | `Bug` or `Feature Request`, as selected by the reporter |
+| **Priority** | `Low`, `Medium`, or `High`, as selected by the reporter |
+| **Screenshot attachment** | Full-page or element screenshot with annotations baked in |
+| **Console log attachment** | Structured plain-text capture of browser console output |
+| **API log attachment** | Structured JSON capture of network requests and responses |
+
+A `ticket.md` file is also generated and stored in BugDetector file storage alongside the screenshots, giving you a portable record of the report independent of Backlog.
+
+## Configuring the Backlog connection
+
+<Steps>
+  <Step title="Open your project settings">
+    In the Admin Portal, navigate to **Projects**, click the project you want to connect, and open its **Settings**.
+  </Step>
+  <Step title="Enter your Backlog base URL">
+    Under **Backlog Integration**, enter your organisation's Backlog base URL:
+    ```
+    https://your-org.backlog.com
+    ```
+    Include the protocol and your organisation subdomain. Do not include a trailing slash.
+  </Step>
+  <Step title="Enter a Backlog API key">
+    Paste a Backlog API key that has permission to create issues in the target project. See [Generating a Backlog API key](#generating-a-backlog-api-key) below if you need to create one.
+  </Step>
+  <Step title="Select the target Backlog project">
+    Choose the Backlog project from the dropdown. BugDetector populates this list using your API key. If the project doesn't appear, enter the project key manually — Backlog project keys are case-sensitive.
+  </Step>
+  <Step title="Save the configuration">
+    Click **Save**. BugDetector immediately tests the connection using the API key. If the test fails, check the key and project key, then try again.
+  </Step>
+</Steps>
+
+## Generating a Backlog API key
+
+<Note>
+  In Backlog, navigate to your **personal settings → API → Add API key**. Give the key a recognisable name (e.g., `BugDetector`) and copy the generated value. Store it securely — Backlog only shows the full key once. If you lose it, you'll need to revoke it and generate a new one.
+</Note>
+
+## Member sync
+
+BugDetector syncs project members to Backlog by email address. Members added to a BugDetector project who have matching Backlog accounts are automatically associated in the ticket workflow, allowing correct assignment and notification routing without manual configuration in Backlog.
+
+## When Backlog is unreachable
+
+<Warning>
+  If the Backlog API is temporarily unreachable when a bug is submitted, BugDetector queues the report in memory and retries automatically up to **3 times** with exponential backoff (approximately 1 s, 2 s, and 4 s delays). If all three retries fail, an error is shown to the reporter.
+
+  The report is **not lost** — BugDetector stores a server-side copy and the report is retrievable via the BugDetector API. Once Backlog connectivity is restored, you can re-push reports from the Admin Portal.
+</Warning>
+
+## Data retention
+
+<Note>
+  BugDetector stores a server-side copy of all bug reports and attachments for **90 days**, after which they are automatically deleted. Backlog is the permanent source of truth — the Backlog ticket and its attachments are not affected by BugDetector's 90-day cleanup. Ensure your Backlog project retains data according to your organisation's requirements.
+</Note>

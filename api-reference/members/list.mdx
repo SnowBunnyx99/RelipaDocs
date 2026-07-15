@@ -1,0 +1,84 @@
+---
+title: "GET /api/members — List Team Members"
+sidebarTitle: "List Members"
+description: "GET /api/members — returns all team members in your BugDetector instance with their roles. Requires Admin or Superadmin role."
+---
+
+Retrieve a list of all users in your BugDetector instance, including their assigned roles. Use this endpoint to audit team membership or look up a member's ID before updating their role.
+
+## Request
+
+**Method:** `GET`  
+**URL:** `/api/members`  
+**Auth:** Admin or Superadmin JWT required
+
+This endpoint accepts no query parameters. All members are returned in a single response.
+
+### Example Request
+
+```http
+GET /api/members HTTP/1.1
+Host: your-bugdetector-instance.com
+Authorization: Bearer <jwt>
+```
+
+## Response
+
+### 200 OK
+
+<ResponseField name="members" type="array">
+  An array of member objects representing every user in your BugDetector instance.
+
+  <Expandable title="member object fields">
+    <ResponseField name="id" type="string">
+      The unique identifier for the user. Use this value in `PATCH /api/members/:id/role` to update their role.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      The user's display name, sourced from their Microsoft account.
+    </ResponseField>
+    <ResponseField name="email" type="string">
+      The user's email address, sourced from their Microsoft account.
+    </ResponseField>
+    <ResponseField name="role" type="string">
+      The user's current role in BugDetector. One of: `"Member"`, `"Admin"`, or `"Superadmin"`.
+    </ResponseField>
+    <ResponseField name="createdAt" type="string">
+      ISO 8601 timestamp of when the user first signed in and was added to the instance.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+{
+  "members": [
+    {
+      "id": "usr_r4Fz9wKL",
+      "name": "Alice Johnson",
+      "email": "alice@acme.com",
+      "role": "Superadmin",
+      "createdAt": "2024-01-15T08:00:00.000Z"
+    },
+    {
+      "id": "usr_p2Nm7vXQ",
+      "name": "Bob Smith",
+      "email": "bob@acme.com",
+      "role": "Admin",
+      "createdAt": "2024-02-20T10:30:00.000Z"
+    },
+    {
+      "id": "usr_k8Yw3cBT",
+      "name": "Carol White",
+      "email": "carol@acme.com",
+      "role": "Member",
+      "createdAt": "2024-03-05T14:15:00.000Z"
+    }
+  ]
+}
+```
+
+## Errors
+
+| Status Code | Cause |
+|---|---|
+| `401 Unauthorized` | No JWT provided or the token has expired |
+| `403 Forbidden` | The authenticated user does not have Admin or Superadmin role |

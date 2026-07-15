@@ -1,0 +1,139 @@
+---
+title: "GET /api/reports/:id — Get a Bug Report"
+sidebarTitle: "Get Report"
+description: "GET /api/reports/:id — returns the full details of a single bug report including element data, console logs, API logs, and screenshot URLs."
+---
+
+Retrieve the full details of a single bug report by its ID. Unlike the list endpoint, this response includes the complete diagnostic payload: element data, console logs, API logs, and signed screenshot URLs.
+
+## Request
+
+**Method:** `GET`  
+**URL:** `/api/reports/:id`  
+**Auth:** Member, Admin, or Superadmin JWT required
+
+<ParamField path="id" type="string" required>
+  The unique ID of the bug report to retrieve. This is the `id` value returned by `POST /api/submit` or `GET /api/reports`.
+</ParamField>
+
+### Example Request
+
+```http
+GET /api/reports/rpt_7yH3kXpQ HTTP/1.1
+Host: your-bugdetector-instance.com
+Authorization: Bearer <jwt>
+```
+
+## Response
+
+### 200 OK
+
+<ResponseField name="id" type="string">
+  The unique identifier for the bug report.
+</ResponseField>
+
+<ResponseField name="description" type="string">
+  The text description submitted with the report.
+</ResponseField>
+
+<ResponseField name="category" type="string">
+  The report category: `"Bug"` or `"Feature Request"`.
+</ResponseField>
+
+<ResponseField name="priority" type="string">
+  The report priority: `"Low"`, `"Medium"`, or `"High"`.
+</ResponseField>
+
+<ResponseField name="pageUrl" type="string">
+  The URL of the page where the bug was reported.
+</ResponseField>
+
+<ResponseField name="elementData" type="object">
+  An object containing information about the DOM element the user interacted with when filing the report. `null` if not captured.
+
+  <Expandable title="elementData fields">
+    <ResponseField name="tagName" type="string">
+      The HTML tag name of the element (e.g. `"BUTTON"`, `"INPUT"`).
+    </ResponseField>
+    <ResponseField name="id" type="string">
+      The element's `id` attribute, if present.
+    </ResponseField>
+    <ResponseField name="className" type="string">
+      The element's `class` attribute value, if present.
+    </ResponseField>
+    <ResponseField name="innerText" type="string">
+      The visible text content of the element, if any.
+    </ResponseField>
+    <ResponseField name="xpath" type="string">
+      The XPath expression locating the element in the document.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+<ResponseField name="consoleLogs" type="array">
+  An array of console log entries captured during the session leading up to the submission. Each entry contains a `level` (`"log"`, `"warn"`, `"error"`) and a `message` string. `null` if no logs were captured.
+</ResponseField>
+
+<ResponseField name="apiLogs" type="array">
+  An array of network request log entries captured by the widget. Values matching the project's `redactionPatterns` are replaced with `"[REDACTED]"`. `null` if no logs were captured.
+</ResponseField>
+
+<ResponseField name="screenshots" type="array">
+  An array of screenshot URLs (strings). Each URL points to the stored screenshot image. `[]` if no screenshots were submitted.
+</ResponseField>
+
+<ResponseField name="backlogTicketId" type="string">
+  The Backlog ticket ID linked to this report, if one was created. `null` otherwise.
+</ResponseField>
+
+<ResponseField name="backlogTicketUrl" type="string">
+  The direct URL to the linked Backlog ticket. `null` if none exists.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string">
+  ISO 8601 timestamp of when the report was submitted (e.g. `2024-06-01T14:30:00.000Z`).
+</ResponseField>
+
+```json
+{
+  "id": "rpt_7yH3kXpQ",
+  "description": "Button text is truncated on small viewports",
+  "category": "Bug",
+  "priority": "Medium",
+  "pageUrl": "https://staging.acme.com/dashboard",
+  "elementData": {
+    "tagName": "BUTTON",
+    "id": "submit-btn",
+    "className": "btn btn-primary",
+    "innerText": "Submit Report",
+    "xpath": "/html/body/main/section/form/button"
+  },
+  "consoleLogs": [
+    { "level": "warn", "message": "ResizeObserver loop limit exceeded" },
+    { "level": "error", "message": "Uncaught TypeError: Cannot read properties of null" }
+  ],
+  "apiLogs": [
+    {
+      "method": "POST",
+      "url": "https://staging.acme.com/api/data",
+      "status": 422,
+      "duration": 341,
+      "requestBody": { "token": "[REDACTED]" }
+    }
+  ],
+  "screenshots": [
+    "https://your-bugdetector-instance.com/storage/screenshots/rpt_7yH3kXpQ/screenshot-1.png"
+  ],
+  "backlogTicketId": "ACME-42",
+  "backlogTicketUrl": "https://acme.backlog.com/view/ACME-42",
+  "createdAt": "2024-06-01T14:30:00.000Z"
+}
+```
+
+## Errors
+
+| Status Code | Cause |
+|---|---|
+| `401 Unauthorized` | No JWT provided or the token has expired |
+| `403 Forbidden` | The authenticated user does not have at least Member role |
+| `404 Not Found` | No report exists with the given `:id`, or it is outside the 90-day retention window |

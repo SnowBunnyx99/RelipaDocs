@@ -1,0 +1,63 @@
+---
+title: "Capture and Annotate Screenshots in BugDetector"
+sidebarTitle: "Screenshots"
+description: "Learn how to capture page screenshots, draw annotations with rectangle, arrow, and freehand tools, and bake them into your Backlog bug report."
+---
+
+Screenshots with annotations are the fastest way to communicate visual bugs to your team. BugDetector supports two capture engines — a silent automatic capture and a pixel-perfect manual option — plus four annotation tools that let you mark up the image before it lands in your Backlog ticket.
+
+## Capturing a Screenshot
+
+<Steps>
+  <Step title="Open the widget">
+    Click the floating BugDetector button to open the widget menu.
+  </Step>
+  <Step title="Click the Screenshot icon">
+    Select the Screenshot icon from the menu. BugDetector immediately captures the page using html2canvas — no browser permission dialog appears and no tab-switching is required.
+  </Step>
+  <Step title="Choose Pixel-perfect capture if needed">
+    If you need a pixel-accurate image (for example, to capture a precise colour value or sub-pixel rendering), click the **Pixel-perfect capture** button. Your browser will show its standard screen share permission dialog — select the correct tab or window to proceed.
+  </Step>
+</Steps>
+
+<Note>
+  Pixel-perfect capture uses the browser's Screen Capture API (`getDisplayMedia`). You must select the tab or window in the browser's screen share picker before the capture begins. This produces a pixel-accurate image but requires a one-time permission prompt each session.
+</Note>
+
+### When html2canvas Fails
+
+<Warning>
+  If the page contains cross-origin iframes or tainted canvas elements, html2canvas may fail to render the screenshot correctly. When this happens, BugDetector displays an error message and automatically offers the **Pixel-perfect capture** option as a fallback. Switch to Pixel-perfect capture to proceed with your report.
+</Warning>
+
+## Annotation Tools
+
+After the screenshot is captured, the annotation editor opens. All annotation tools draw in high-contrast red so your marks are clearly visible against any page background.
+
+| Tool | How to use |
+|---|---|
+| **Rectangle** | Click and drag to draw a box around the area you want to highlight |
+| **Arrow** | Click and drag to draw a directional arrow pointing at a specific element or region |
+| **Freehand** | Click and drag to draw freely — useful for circling or underlining irregular areas |
+| **Text** | Click anywhere on the image to place a text label at that position |
+
+Select any tool from the toolbar at the top of the annotation editor, then draw directly on the screenshot. You can switch tools between strokes without clearing your existing annotations.
+
+## Undo and Clear
+
+- **Undo** — press `Ctrl+Z` (Windows/Linux) or `Cmd+Z` (Mac), or click the **Undo** button in the toolbar, to remove the most recently added annotation one stroke at a time.
+- **Clear** — click the **Clear** button to remove all annotations from the screenshot at once. This cannot be undone, so use it only when you want to start over.
+
+## Submitting the Annotated Screenshot
+
+When you click **Submit**, all annotations are flattened and baked into the final image as a single flat PNG — the original screenshot and your markings are merged before upload. The annotated image appears as an attachment in the Backlog ticket.
+
+The ticket includes:
+- The annotated screenshot as an image attachment
+- Your description and priority
+- Console log buffer (if captured in a live session)
+- API log buffer (if captured in a live session)
+
+<Tip>
+  Combine element pinning with screenshot annotation for the most detailed reports. Pin the element first to capture its selector and computed styles, then click **Edit screenshot** in the popup to add arrows or rectangles pointing directly at the problem area.
+</Tip>

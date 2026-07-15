@@ -1,0 +1,65 @@
+---
+title: "Authenticate with the BugDetector API"
+sidebarTitle: "Authentication"
+description: "Use a Microsoft SSO JWT to authenticate BugDetector API requests. Pass the token as a Bearer header or via the bd_session cookie set after sign-in."
+---
+
+The BugDetector API uses JWTs issued after Microsoft SSO sign-in. Most endpoints require this token. The one exception is `POST /api/submit`, which uses a snippet key instead.
+
+## Getting a Token
+
+<Steps>
+  <Step title="Redirect to the Microsoft SSO endpoint">
+    Navigate your browser to `POST https://your-bugdetector-instance.com/api/auth/microsoft`. This is a browser-only flow — the server immediately redirects you to the Microsoft login page.
+  </Step>
+  <Step title="Complete Microsoft SSO login">
+    Sign in with your Microsoft account credentials on the Microsoft-hosted login page. BugDetector never sees your password.
+  </Step>
+  <Step title="Receive your session cookie">
+    After a successful login, Microsoft redirects back to `GET /api/auth/microsoft/callback`. The BugDetector backend validates the OAuth response, mints a JWT, and sets an httpOnly `bd_session` cookie. The token is valid for **8 hours**.
+  </Step>
+  <Step title="Use the token for direct API calls">
+    For non-browser API clients (scripts, CI pipelines, REST clients), extract the JWT value from the `bd_session` cookie after SSO login and pass it as an `Authorization: Bearer <jwt>` header on every request.
+  </Step>
+</Steps>
+
+## Using the Token
+
+### Cookie (browser and Admin Portal)
+
+After completing SSO login, the `bd_session` cookie is set automatically and sent with every subsequent request to your BugDetector instance. No additional configuration is required in the browser or Admin Portal.
+
+### Authorization Header (API clients)
+
+Pass the JWT directly in the `Authorization` header for scripts, automation tools, or any non-browser HTTP client:
+
+```http
+GET /api/reports HTTP/1.1
+Host: your-bugdetector-instance.com
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+```
+
+Both methods are equivalent — use whichever suits your client environment.
+
+## Token Expiry
+
+<Note>
+  Tokens expire after **8 hours**. After expiry, API calls return `401 Unauthorized`. Re-authenticate by repeating the Microsoft SSO flow to receive a fresh token.
+</Note>
+
+## Role-Based Access
+
+The operations available to your token depend on the role assigned to your account. For a full breakdown of what each role can do, see [Roles and Permissions](/concepts/roles-and-permissions).
+
+## Unauthenticated Endpoint
+
+<Info>
+  `POST /api/submit` does not use a JWT. Pass the `snippetKey` form field instead of a Bearer token. See the [Submit Report](/api-reference/reports/submit) reference for full details.
+</Info>
+
+## 401 and 403 Errors
+
+| Status Code | Cause | Resolution |
+|---|---|---|
+| `401 Unauthorized` | No token provided, or the token has expired | Re-authenticate via the Microsoft SSO flow to get a fresh JWT |
+| `403 Forbidden` | Valid token, but your role does not have permission for this endpoint | Contact your Superadmin to request a role with higher privileges |

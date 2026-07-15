@@ -1,0 +1,51 @@
+---
+title: "DELETE /api/projects/:id — Soft-Delete a Project"
+sidebarTitle: "Delete Project"
+description: "DELETE /api/projects/:id — soft-deletes a BugDetector project and immediately invalidates its snippet key. Requires Admin role."
+---
+
+Soft-delete a project by sending a `DELETE` request to `/api/projects/:id`. The project is immediately removed from the Admin Portal and its snippet key is invalidated. Historical report data is retained for the remainder of the 90-day retention period.
+
+## Request
+
+**Method:** `DELETE`  
+**URL:** `/api/projects/:id`  
+**Auth:** Admin or Superadmin JWT required
+
+<ParamField path="id" type="string" required>
+  The unique ID of the project to delete. This is the `id` value returned when the project was created.
+</ParamField>
+
+### Example Request
+
+```http
+DELETE /api/projects/proj_abc123 HTTP/1.1
+Host: your-bugdetector-instance.com
+Authorization: Bearer <jwt>
+```
+
+## Response
+
+### 204 No Content
+
+A successful deletion returns `204 No Content` with an empty response body.
+
+## What Soft-Delete Does
+
+<Warning>
+  Deleting a project **immediately invalidates its snippet key** — any staging site using the old key will stop rendering the widget as soon as the deletion completes. Historical bug report data is retained for the remainder of the **90-day retention period**. This action cannot be undone from the API.
+</Warning>
+
+The soft-delete operation:
+
+1. **Invalidates the snippet key** — `POST /api/submit` requests using the deleted project's snippet key will return `401 Unauthorized`.
+2. **Hides the project from the Admin Portal** — the project no longer appears in project listings or navigation.
+3. **Retains historical reports** — all bug reports submitted before deletion remain accessible to Admins and Superadmins for 90 days from the original submission date.
+
+## Errors
+
+| Status Code | Cause |
+|---|---|
+| `401 Unauthorized` | No JWT provided or the token has expired |
+| `403 Forbidden` | The authenticated user does not have Admin or Superadmin role |
+| `404 Not Found` | No project exists with the given `:id`, or it has already been deleted |

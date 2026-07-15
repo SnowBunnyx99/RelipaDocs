@@ -1,0 +1,105 @@
+---
+title: "Fix Content Security Policy Errors with BugDetector"
+sidebarTitle: "CSP Errors"
+description: "Identify and resolve Content Security Policy violations that prevent BugDetector from loading, capturing screenshots, or submitting reports."
+---
+
+If your staging site enforces a Content Security Policy, BugDetector's widget may be blocked from loading the script, making network requests, or generating screenshots. The widget detects blocking and shows a warning in the UI — this guide helps you identify exactly which directives are missing and apply the correct fix.
+
+## How to identify CSP errors
+
+<Steps>
+  <Step title="Open DevTools Console">
+    Press `F12` (Windows/Linux) or `Cmd+Option+J` (macOS) to open the browser developer tools, then click the **Console** tab.
+  </Step>
+  <Step title="Look for BugDetector and browser CSP messages">
+    Reload the page and scan for two types of messages:
+
+    - **`[BugDetector] CSP blocked: <directive>`** — BugDetector's own detection, telling you exactly which directive is blocking it.
+    - **Browser-native CSP violations** — messages like `Refused to load script from 'https://...' because it violates the following Content Security Policy directive: "script-src ..."` emitted directly by the browser.
+
+    Both types of messages give you the name of the directive to fix.
+  </Step>
+  <Step title="Check the widget UI">
+    If BugDetector's script loads partially, the widget itself may display an in-page warning banner listing the blocked actions. This gives you a human-readable summary without needing to read the raw console output.
+  </Step>
+</Steps>
+
+## Common CSP violations and fixes
+
+Match the error you see in the console to the table below to find the correct directive to add.
+
+| Blocked action | Missing directive | Fix |
+|---|---|---|
+| Widget script won't load | `script-src` missing BugDetector host | Add `https://your-bugdetector-instance.com` to `script-src` |
+| Report submission blocked | `connect-src` missing BugDetector host | Add `https://your-bugdetector-instance.com` to `connect-src` |
+| Screenshot data URI blocked | `img-src` missing `data:` or `blob:` | Add `data:` and `blob:` to `img-src` |
+| OCR worker blocked | `worker-src` missing `blob:` | Add `blob:` to `worker-src` |
+| Shadow DOM frame blocked | `frame-src` missing `'self'` | Add `'self'` to `frame-src` |
+
+Replace `https://your-bugdetector-instance.com` with your actual BugDetector instance URL in all directives.
+
+## Full recommended policy
+
+Add all of the following directives at once to ensure every BugDetector feature works without needing to iterate through individual fixes:
+
+```text
+script-src 'self' https://your-bugdetector-instance.com;
+connect-src 'self' https://your-bugdetector-instance.com;
+img-src 'self' data: blob: https://your-bugdetector-instance.com;
+worker-src blob:;
+frame-src 'self';
+```
+
+If your site already has a CSP, merge these directives into your existing policy rather than replacing it. Add the BugDetector host to any existing `script-src`, `connect-src`, and `img-src` entries rather than duplicating those directives.
+
+## Applying the policy
+
+You can deliver your CSP in one of two ways:
+
+### Method 1 — HTTP response header (recommended)
+
+Set the `Content-Security-Policy` header in your web server, CDN, or reverse proxy configuration. This is the preferred method because it supports the full range of CSP directives and applies before the page begins to parse.
+
+Example for an Nginx config:
+
+```nginx
+add_header Content-Security-Policy "
+  script-src 'self' https://your-bugdetector-instance.com;
+  connect-src 'self' https://your-bugdetector-instance.com;
+  img-src 'self' data: blob: https://your-bugdetector-instance.com;
+  worker-src blob:;
+  frame-src 'self';
+";
+```
+
+### Method 2 — Meta tag
+
+Add a `<meta>` tag inside the `<head>` of your HTML document:
+
+```html
+<head>
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="
+      script-src 'self' https://your-bugdetector-instance.com;
+      connect-src 'self' https://your-bugdetector-instance.com;
+      img-src 'self' data: blob: https://your-bugdetector-instance.com;
+      worker-src blob:;
+      frame-src 'self';
+    "
+  />
+</head>
+```
+
+<Warning>
+  The meta tag approach does **not** support the `frame-ancestors`, `sandbox`, or `report-uri` CSP directives — these are silently ignored when delivered via `<meta>`. If your policy relies on any of these directives, use the HTTP response header method instead.
+</Warning>
+
+## After applying the policy
+
+<Tip>
+  Reload the page and reopen the BugDetector widget. If the warning banner is gone and the widget loads, annotates, and submits normally, your CSP is correctly configured. Open DevTools Console and confirm there are no remaining `[BugDetector] CSP blocked:` messages. If violations still appear, compare the blocked directive against the table above and add the missing entry.
+</Tip>
+
+For the full CSP directives reference — including a breakdown of what each directive permits — see [Required CSP Directives](/configuration/csp-directives).

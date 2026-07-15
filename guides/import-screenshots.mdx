@@ -1,0 +1,58 @@
+---
+title: "Import External Screenshots into Bug Reports"
+sidebarTitle: "Import Screenshots"
+description: "Upload screenshots taken outside BugDetector — from mobile devices or other tools — and attach them to a Backlog ticket with OCR-detected page URL."
+---
+
+Sometimes a bug can't be captured live in the browser. A tester on a mobile device, a screenshot taken from a design tool, or an image shared over Slack — all of these can be imported directly into BugDetector and attached to a Backlog ticket without needing to reproduce the issue on your staging site.
+
+## How to Import
+
+<Steps>
+  <Step title="Open the BugDetector widget">
+    Click the floating BugDetector button to open the widget menu.
+  </Step>
+  <Step title="Click Import image">
+    Select **Import image** from the widget menu. A file picker opens.
+  </Step>
+  <Step title="Select your image files">
+    Choose one or more image files from your device. BugDetector accepts any image format (`image/*`) including PNG, JPG, GIF, and WebP. You can select up to **10 images** in a single import session, with a maximum of **5 MB per image**.
+  </Step>
+  <Step title="Review the import list">
+    Each selected image appears as a thumbnail in the review list. To remove an image you don't want to include, click the **×** button on its thumbnail. To add more images from a different folder, click **Add more** to open a second file picker — the newly selected files are appended to the existing list.
+  </Step>
+  <Step title="Confirm the page URL">
+    BugDetector runs OCR on your images to detect a URL from a visible address bar. If a URL is found, the **Page URL** field is pre-filled automatically. If no URL is detected, a dropdown appears listing your project's configured pages — select the most relevant one manually.
+  </Step>
+  <Step title="Submit the report">
+    Add a description, then click **Submit**. All images in the review list are attached to a single Backlog ticket.
+  </Step>
+</Steps>
+
+<Note>
+  **File limits:** Maximum 10 images per report. Maximum 5 MB per image. Only image files (`image/*`) are accepted. If you select an invalid file type or an oversized file, BugDetector shows an inline error for that file only — any images you already added remain in the list unaffected.
+</Note>
+
+## OCR URL Detection
+
+After you select your images, BugDetector sends them to a server-side OCR pipeline powered by Tesseract. The OCR engine scans each image for text that matches a URL pattern — typically a URL visible in the browser's address bar in the screenshot.
+
+- **URL detected** — the Page URL field is pre-filled with the detected URL. You can edit it manually if the OCR result is incorrect or incomplete.
+- **No URL detected** — this happens when the screenshot doesn't show an address bar, the URL is partially cropped, or the image is from a native mobile app. In this case, a dropdown appears showing all pages configured in your BugDetector project — select the most relevant page to associate the ticket correctly.
+
+The OCR step runs automatically in the background after you select images. In most cases the result is ready before you finish reviewing the thumbnails.
+
+## What's Included in Imported Reports
+
+<Info>
+  Imported screenshot reports contain your description, the detected or selected page URL, and all uploaded images. Element data, console logs, and API logs are **not** included — those are only captured during live element pinning or screenshot sessions directly in the browser. If you need full context, consider reproducing the bug live and using the element pinning or screenshot tools instead.
+</Info>
+
+## Managing the Image Review List
+
+The review list shows all images queued for the current report. Keep the following in mind as you build your list:
+
+- **At least one image must remain** in the list to enable the **Submit** button. If you remove all images, Submit is disabled until you add at least one back.
+- **Images from multiple uploads are combined** — if you click **Add more** after the initial selection, images from both file picker sessions appear in the same list as a single batch.
+- **Order doesn't matter** — images are attached to the Backlog ticket in the order they appear in the review list, but you can remove and re-add images freely without affecting the other entries.
+- **Each remove action is immediate** — there is no undo for removing a thumbnail from the list. If you remove the wrong image, click **Add more** and reselect it.

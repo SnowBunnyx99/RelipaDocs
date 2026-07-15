@@ -1,0 +1,67 @@
+---
+title: "POST /api/projects — Create a Project"
+sidebarTitle: "Create Project"
+description: "POST /api/projects — creates a new BugDetector project and returns a unique snippet key. Requires Admin or Superadmin role."
+---
+
+Create a new BugDetector project by sending a `POST` request to `/api/projects`. A successful response returns the project's unique `snippetKey` — embed this key in the BugDetector widget snippet on your staging site to start capturing bug reports.
+
+## Request
+
+**Method:** `POST`  
+**URL:** `/api/projects`  
+**Auth:** Admin or Superadmin JWT required
+
+<ParamField body="name" type="string" required>
+  The display name for the project. This name appears in the Admin Portal and is included in any Backlog tickets created from reports under this project.
+</ParamField>
+
+### Example Request
+
+```http
+POST /api/projects HTTP/1.1
+Host: your-bugdetector-instance.com
+Authorization: Bearer <jwt>
+Content-Type: application/json
+
+{
+  "name": "Acme Staging Site"
+}
+```
+
+## Response
+
+### 201 Created
+
+<ResponseField name="id" type="string">
+  The unique identifier for the newly created project. Use this ID in subsequent `PATCH /api/projects/:id` and `DELETE /api/projects/:id` requests.
+</ResponseField>
+
+<ResponseField name="name" type="string">
+  The display name of the project, as provided in the request body.
+</ResponseField>
+
+<ResponseField name="snippetKey" type="string">
+  The unique key used to associate widget submissions with this project. Embed this value in the `snippetKey` parameter of the BugDetector widget snippet. Store it securely — regenerating the key immediately invalidates the old one.
+</ResponseField>
+
+<ResponseField name="createdAt" type="string">
+  ISO 8601 timestamp indicating when the project was created (e.g. `2024-06-01T12:00:00.000Z`).
+</ResponseField>
+
+```json
+{
+  "id": "proj_abc123",
+  "name": "Acme Staging Site",
+  "snippetKey": "sk_live_xK9mP2qRtZw7vN4j",
+  "createdAt": "2024-06-01T12:00:00.000Z"
+}
+```
+
+## Errors
+
+| Status Code | Cause |
+|---|---|
+| `400 Bad Request` | `name` is missing or empty in the request body |
+| `401 Unauthorized` | No JWT provided or the token has expired |
+| `403 Forbidden` | The authenticated user does not have Admin or Superadmin role |

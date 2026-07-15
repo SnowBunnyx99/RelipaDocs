@@ -1,0 +1,95 @@
+---
+title: "Projects, Snippet Keys, and Backlog Mapping"
+sidebarTitle: "Projects & Keys"
+description: "Learn how BugDetector projects map to Backlog projects, how snippet keys authenticate widget submissions, and how to manage them."
+---
+
+A **project** is the central configuration unit in BugDetector. It ties a specific staging site to a Backlog project through a unique snippet key, so every bug report submitted from that site lands in exactly the right place. Before your team can submit a single bug, an Admin must create a project, configure the Backlog mapping, and embed the generated snippet key in the target site's `<head>`.
+
+---
+
+## What a Project Contains
+
+Each BugDetector project stores the following configuration:
+
+- **Name** — a human-readable label that identifies the site or product area (for example, `"Checkout Flow – Staging"`)
+- **Snippet key** — a unique token that authenticates widget submissions; one key per project, generated automatically when the project is created
+- **Backlog project URL** — the base URL of your Backlog instance's target project (for example, `https://yourspace.backlog.com/projects/MYPROJECT`)
+- **Backlog API key** — the API key used by BugDetector's backend to create tickets on your behalf in the mapped Backlog project
+- **Privacy redaction patterns** — a list of field-name keywords or regex rules (for example, `Authorization`, `password`, `token`) that BugDetector applies to API log bodies and headers before storing or forwarding them; matching fields are replaced with `[REDACTED]`
+- **Buffer configuration** — thresholds that control how network activity is classified, such as the slow-request threshold (in milliseconds) above which an API call is flagged as slow in the captured logs
+
+---
+
+## Snippet Keys
+
+### What a snippet key is
+
+A snippet key is a unique, project-scoped token that you embed in the `<script>` tag on your staging site:
+
+```html
+<script
+  src="https://cdn.bugdetector.io/widget.js"
+  data-key="YOUR_SNIPPET_KEY"
+  defer
+></script>
+```
+
+The widget reads the `data-key` attribute at load time. On every submission, the BugDetector backend validates this key against its records. If the key is valid and the project is active, the submission is accepted. If the key is missing, invalid, or has been revoked, the widget does not render — reporters see nothing, and no partial data is stored.
+
+### How key validation works
+
+Validation happens server-side on every submission request:
+
+1. The widget includes the snippet key in the submission payload.
+2. The backend looks up the key and checks it against the project's active key.
+3. If the key matches, the submission proceeds through rate limiting (maximum **10 submissions per minute per originating IP address**).
+4. If the key does not match or the project has been deleted, the backend returns an error and the widget surfaces a neutral failure state.
+
+Rate limiting prevents accidental submission floods and protects your Backlog project from noise without requiring any configuration on your part.
+
+### Regenerating a snippet key
+
+Admins can regenerate a project's snippet key at any time from the Admin Portal project settings page. When you regenerate a key:
+
+- A new key is generated and immediately becomes the active key for the project.
+- The **old key is immediately and permanently invalidated** — any widget embed still using the old key will stop rendering.
+- You must update every `<script>` embed across all staging environments with the new key before reporters can submit again.
+
+<Warning>
+  **Keep your snippet key out of public git repositories.** The snippet key is not a secret in the cryptographic sense — it is visible in your page source — but anyone who obtains it can submit unlimited (up to the rate limit) bug reports to your project. If a key is exposed or misused, regenerate it immediately from the Admin Portal and update your embeds.
+</Warning>
+
+---
+
+## Backlog Mapping
+
+Each BugDetector project maps to **exactly one Backlog project**. This one-to-one relationship ensures that every bug report submitted through a project's snippet key is routed to a predictable, pre-configured destination.
+
+### Setting up the mapping
+
+During project creation in the Admin Portal, you provide:
+
+- **Backlog base URL** — the root URL of the Backlog space where you want tickets created (for example, `https://yourspace.backlog.com`)
+- **Backlog project key** — the short identifier for the target Backlog project (for example, `CHECKOUT`)
+- **Backlog API key** — a personal or project API key with permission to create issues in the target project; BugDetector uses this key to authenticate all ticket-creation requests
+
+Once saved, BugDetector tests the connection. If the credentials are valid, the project is ready for submissions.
+
+### Member syncing
+
+BugDetector syncs reporter identities to Backlog by **email address**. When a bug report is submitted, BugDetector attempts to associate the reporter's email (if available) with a matching Backlog user. If no match is found, the ticket is created under the API key's identity, and the reporter's email is recorded in the ticket body.
+
+### Routing submissions
+
+All submissions from a given snippet key are routed exclusively to the Backlog project defined in that key's project mapping. There is no cross-project routing — if you manage multiple staging sites or product areas, create a separate BugDetector project for each one.
+
+---
+
+## Managing Projects
+
+Create, edit, and delete projects from the Admin Portal's project management section. You can also regenerate snippet keys, update Backlog credentials, and modify privacy redaction patterns from the same interface.
+
+<Card title="Project Setup Guide" href="/admin/project-setup">
+  Step-by-step instructions for creating a project, configuring Backlog mapping, and embedding your snippet key.
+</Card>

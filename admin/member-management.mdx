@@ -1,0 +1,68 @@
+---
+title: "Manage Team Members and Roles in BugDetector"
+sidebarTitle: "Members"
+description: "Add team members, assign Member or Admin roles, and understand what each role can access in the BugDetector Admin Portal and API."
+---
+
+The Members page in the Admin Portal lists all authenticated users in your BugDetector instance and lets you manage their roles. Any user who has signed in at least once via Microsoft SSO appears here automatically.
+
+## Viewing members
+
+Navigate to **Members** in the Admin Portal sidebar to see a full list of your team. Each row displays the user's:
+
+- **Display name** — pulled from their Microsoft account
+- **Email address** — their organizational Microsoft email
+- **Microsoft identity** — the account used to authenticate
+- **Current role** — Member, Admin, or Superadmin
+
+The list is visible to all Admins and Superadmins. Members do not have access to this page.
+
+## Assigning roles
+
+Role changes take effect immediately — there is no separate Save button. The dropdown auto-submits as soon as you select a new role.
+
+<Steps>
+  <Step title="Go to the Members page">
+    Select **Members** from the sidebar in the Admin Portal.
+  </Step>
+  <Step title="Find the user to update">
+    Scroll or search the list to locate the team member whose role you want to change.
+  </Step>
+  <Step title="Open the role dropdown">
+    Click the role dropdown in the user's row. The available options depend on your own role — see [Who can assign what roles](#who-can-assign-what-roles) below.
+  </Step>
+  <Step title="Select the new role">
+    Choose **Member** or **Admin**. The change is saved automatically and the user's new role is applied on their next action or page load.
+  </Step>
+</Steps>
+
+## Role capabilities
+
+| Role | What they can do |
+|---|---|
+| **Member** | View bug reports across assigned projects; submit bugs via the JS snippet widget |
+| **Admin** | All Member capabilities, plus: create, edit, and soft-delete projects; regenerate snippet keys; configure Backlog mapping; manage per-project members; assign the Member role to other users |
+| **Superadmin** | All Admin capabilities, plus: promote users to Admin; demote Admins to Member; access system-wide settings |
+
+## Superadmin restrictions
+
+<Note>
+  The Superadmin account is designated at deployment time and cannot be promoted or demoted through the portal UI. Superadmin rows appear as **Superadmin (locked)** in the Members list — the role dropdown is disabled for these rows. Superadmin is not an assignable role; it cannot be granted or removed by anyone through the portal.
+</Note>
+
+If your organization needs to change the designated Superadmin, contact your system administrator to handle the change at the infrastructure level.
+
+## Who can assign what roles
+
+The roles you can assign depend on your own permission level:
+
+- **Superadmin** — can promote any Member to Admin, and can demote any Admin back to Member.
+- **Admin** — can grant the Member role to authenticated users who do not yet have access. Admins cannot promote users to Admin or Superadmin, and cannot demote other Admins.
+
+## When users first sign in
+
+<Info>
+  Users authenticate via Microsoft SSO. The first time a team member signs in, BugDetector automatically assigns them the **Member** role. They can immediately view bug reports, but they cannot access admin-only pages or manage projects. An Admin or Superadmin must promote them to Admin if broader access is needed.
+</Info>
+
+New users appear in the Members list as soon as they complete their first sign-in — you don't need to invite them manually beforehand.

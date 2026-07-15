@@ -1,0 +1,130 @@
+---
+title: "Troubleshoot Common BugDetector Issues"
+sidebarTitle: "Common Issues"
+description: "Diagnose and fix the most common issues with BugDetector: widget not showing, screenshot failures, submission errors, and Backlog connection problems."
+---
+
+Most BugDetector issues fall into a few categories — an invalid snippet key, a Content Security Policy conflict, a screenshot engine failure, or a Backlog connectivity problem. Use this guide to diagnose and fix them. For CSP-specific errors, see the [CSP Errors](/troubleshooting/csp-errors) page.
+
+## Widget and rendering
+
+<AccordionGroup>
+  <Accordion title="Widget doesn't appear on the page">
+    If the BugDetector widget button is missing entirely, work through the following checks:
+
+    1. **Check the browser console** — open DevTools (`F12` or `Cmd+Option+J`) and look for `[BugDetector] Invalid or revoked snippet key`. This message means the key embedded in your `<script>` tag is incorrect or the project it belongs to has been deleted.
+    2. **Verify the script tag** — confirm the `<script>` tag is placed inside `<head>` and that the `data-key` attribute contains the correct snippet key. A typo or an extra whitespace character in the key will cause a silent failure.
+    3. **Check for CSP errors** — look for `[BugDetector] CSP blocked:` messages in the console. A strict Content Security Policy may be preventing the widget script from loading. See [CSP Errors](/troubleshooting/csp-errors) for the full fix.
+    4. **Check server reachability** — confirm that your BugDetector instance URL is reachable from the browser on the network where you're testing. A network tab `(failed)` next to the BugDetector script request confirms a connectivity problem.
+  </Accordion>
+
+  <Accordion title="Capture mode cancelled unexpectedly">
+    Capture mode is active while you're annotating a screenshot or recording a session. The following will cancel it:
+
+    - **Page navigation** — clicking a link, pressing the browser back or forward button, or any JavaScript-triggered navigation while capture mode is open cancels the capture and discards any unsaved annotations or selections.
+    - This is expected behavior. Avoid navigating away while the capture UI is open.
+
+    To prevent accidental cancellation, complete your capture and submit the report before navigating, or use the **Discard** button to intentionally cancel if you need to leave the page.
+  </Accordion>
+</AccordionGroup>
+
+## Screenshot capture
+
+<AccordionGroup>
+  <Accordion title="Screenshot capture fails">
+    BugDetector uses html2canvas as its default screenshot engine. html2canvas has two known limitations:
+
+    - **Cross-origin iframes** — iframes loaded from a different origin cannot be read by html2canvas due to browser security restrictions. The canvas is "tainted" and the screenshot fails.
+    - **Tainted canvas elements** — any `<canvas>` element on the page that draws cross-origin content will cause html2canvas to fail.
+
+    **Fix:** when the widget displays an error for a failed screenshot, click **Pixel-perfect capture**. This uses the browser's Screen Capture API (`getDisplayMedia`) to take a full-resolution screenshot of the visible screen, bypassing the cross-origin restriction entirely.
+
+    If Pixel-perfect capture also fails:
+    - Confirm the browser has granted **screen capture permission** — the browser shows a permission prompt the first time. If permission was denied, reset it in the browser's site settings.
+    - Note that Pixel-perfect capture availability varies by browser. Use **Chrome** or **Edge** for the most reliable experience. Some versions of Firefox restrict `getDisplayMedia` in ways that prevent it from working in this context.
+  </Accordion>
+
+  <Accordion title="OCR did not detect the page URL">
+    BugDetector's OCR engine reads the URL from the browser's address bar in the screenshot. If OCR fails to detect it:
+
+    - **The address bar is not visible** — if you used Pixel-perfect capture but the screenshot was cropped, the address bar may have been excluded.
+    - **The address bar is covered** — a sticky header, modal, or browser extension may be obscuring the address bar area.
+    - **The screenshot is too low resolution** — on some display configurations, OCR confidence may be too low to extract the URL reliably.
+
+    **Fix:** use the page selector dropdown in the report form to manually select the page from your configured project pages. This overrides the OCR result and ensures the correct page is associated with the report.
+  </Accordion>
+</AccordionGroup>
+
+## Submissions and connectivity
+
+<AccordionGroup>
+  <Accordion title="Bug report submission fails">
+    If a submission fails, BugDetector queues the report in memory and retries automatically up to **3 times** with exponential backoff before showing an error to the reporter.
+
+    If the error persists after retries, check the following:
+
+    - **Network connectivity** — confirm the device can reach the BugDetector server. A VPN disconnection, proxy misconfiguration, or network outage will block all submissions.
+    - **Snippet key validity** — if the snippet key was regenerated in the Admin Portal since the page was last deployed, the old key is now invalid. Redeploy with the new key.
+    - **Rate limiting** — BugDetector enforces a limit of **10 submissions per minute per IP address**. If you're submitting test reports rapidly, wait 60 seconds and try again.
+
+    If all retries fail, the report is **not lost** — BugDetector stores a copy server-side for 90 days.
+  </Accordion>
+
+  <Accordion title="Backlog ticket not created">
+    A successfully submitted bug report will always be stored on the BugDetector server, even if the Backlog ticket creation fails. To diagnose a missing Backlog ticket:
+
+    1. **Check the integration settings** — in the Admin Portal, open the project settings → **Backlog Integration** and verify the Backlog base URL, API key, and project key are all correct.
+    2. **Verify API key permissions** — the API key must have permission to create issues in the target Backlog project. In Backlog, confirm the API key's owner has the correct project role.
+    3. **Check the project key casing** — Backlog project keys are case-sensitive. `MYPROJECT` and `myproject` are treated differently.
+    4. **Retrieve the report** — if the ticket was never created, the report is still available on the BugDetector server for 90 days. Retrieve it via the BugDetector API and re-push it once the integration is fixed.
+  </Accordion>
+
+  <Accordion title="Concurrent submissions behave unexpectedly">
+    If multiple team members submit bug reports at the same time, each submission is queued and processed independently. Reports do not block or interfere with each other. Each report produces its own Backlog ticket and its own server-side copy.
+
+    If you notice duplicate tickets, confirm that the widget is not being triggered programmatically multiple times from the same event.
+  </Accordion>
+</AccordionGroup>
+
+## Authentication and access
+
+<AccordionGroup>
+  <Accordion title="Admin Portal shows a 'no access' screen">
+    The Admin Portal has three roles: **Member**, **Admin**, and **Superadmin**. Admin pages — including project settings, integrations, and member management — require the **Admin** or **Superadmin** role.
+
+    If you see a "no access" screen, your account has the **Member** role. Contact your Admin or Superadmin and ask them to update your role. See [Member Management](/admin/member-management) for instructions on changing roles.
+  </Accordion>
+
+  <Accordion title="Microsoft SSO sign-in fails">
+    BugDetector's Microsoft SSO integration uses your organisation's Azure AD tenant. Common reasons for sign-in failure:
+
+    - **Personal Microsoft account** — accounts ending in `outlook.com`, `hotmail.com`, `live.com`, or similar are not supported. You must sign in with a **work or school account** from your organisation's Azure AD tenant.
+    - **Wrong tenant** — if your organisation has multiple Azure AD tenants, ensure you're signing in with the account from the correct tenant.
+    - **App registration misconfiguration** — if SSO fails for all users in your organisation, contact your system administrator to verify that the BugDetector app registration in Azure AD is correctly configured with the right redirect URIs and tenant settings.
+  </Accordion>
+
+  <Accordion title="Session token expired mid-workflow">
+    If your session token expires while you're using BugDetector, the widget will prompt you to re-authenticate the next time you attempt a protected action (such as submitting a report). Any in-progress capture that has not yet been submitted will need to be redone after re-authentication.
+
+    To avoid interruptions on long QA sessions, sign in again proactively if you know your session is close to expiry.
+  </Accordion>
+</AccordionGroup>
+
+## Attachments and media
+
+<AccordionGroup>
+  <Accordion title="Unsupported file type rejected on import">
+    When attaching additional files to a bug report, BugDetector only accepts supported image formats. If you try to attach an unsupported file type:
+
+    - The file is **rejected with an inline error message** next to the attachment input.
+    - Any images you had already attached are **kept** — you do not need to re-add them.
+
+    Remove the unsupported file and attach a supported image format (PNG, JPG, or GIF) instead.
+  </Accordion>
+
+  <Accordion title="Widget performance issues on low-memory devices">
+    On devices with limited available memory, BugDetector's internal ring buffers for console logs and API logs automatically evict the oldest entries to stay within memory limits. This means that on a low-memory device, the console log and API log attached to a bug report may not include the earliest entries from the session.
+
+    If complete logs are critical for a particular bug, reproduce the issue on a device with more available memory, or reduce the number of tabs and applications running concurrently to free up memory before starting the capture.
+  </Accordion>
+</AccordionGroup>

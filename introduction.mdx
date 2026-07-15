@@ -1,0 +1,58 @@
+---
+title: "BugDetector: Bug Capture Widget for QA Teams"
+sidebarTitle: "Introduction"
+description: "BugDetector is a lightweight JS widget that captures bugs with full context — element data, screenshots, console logs, and API errors — and files them to Backlog in seconds."
+---
+
+BugDetector is a lightweight JavaScript widget built for internal QA teams working on staging and test environments. Embed a single script tag, and testers can capture bugs with full context — pinned elements, annotated screenshots, console logs, and API errors — and file them directly to Backlog without ever leaving the page. There is no separate QA tool to log into, no copy-pasting error messages, and no lost context between the bug and the ticket.
+
+## What BugDetector does
+
+- **Element pinning** — Click any element on the page to anchor a bug report to it. BugDetector records the element's selector, position, dimensions, and computed styles automatically.
+- **Screenshot annotation** — Every bug report includes an auto-captured screenshot. Draw, highlight, and add text annotations before submitting so developers know exactly what to look at.
+- **Console log capture** — BugDetector records the browser console from page load through submission and attaches the full log to the ticket.
+- **API error detection** — Intercepts all `fetch` and `XMLHttpRequest` calls and flags failed responses (non-2xx) and slow calls that exceed your configured threshold.
+- **OCR screenshot import** — Import an image from your clipboard or file system and BugDetector will extract visible text via OCR to enrich the ticket description.
+- **Backlog ticket creation** — Every submission creates a fully-formed ticket in your linked Backlog project, including element data, screenshot, console dump, and network log.
+
+## Three ways to interact with BugDetector
+
+<CardGroup cols={3}>
+  <Card title="JS Snippet" icon="code" href="/installation">
+    Embed a `<script>` tag in your staging site's `<head>`. Testers open the widget, capture bugs, and submit tickets — no account or login required.
+  </Card>
+  <Card title="Admin Portal" icon="gauge" href="/admin/overview">
+    A Next.js dashboard at your BugDetector instance URL. Admins log in via Microsoft SSO to manage projects, snippet keys, members, and Backlog mappings.
+  </Card>
+  <Card title="REST API" icon="code-branch" href="/api-reference/overview">
+    The same endpoints that power the Admin Portal, available for direct integration. Requires Microsoft SSO authentication via bearer token.
+  </Card>
+</CardGroup>
+
+## Key facts
+
+<Note>
+  **No login required to submit bugs.** The JS snippet identifies your project using a snippet key embedded in the script tag. Testers never need to create an account or authenticate.
+</Note>
+
+<Note>
+  **Fast by design.** The widget core is under 50 KB gzipped and loads in under 2 seconds on a typical staging environment. Heavier libraries — screenshot capture, annotation tools, and OCR — are lazy-loaded only when the tester first opens the widget.
+</Note>
+
+<Note>
+  **Desktop browsers only.** BugDetector supports the latest two versions of Chrome, Firefox, and Edge on desktop. Mobile browsers are not supported in v1.
+</Note>
+
+<Note>
+  **Self-hosted via Docker Compose.** There is no cloud SaaS option in v1. You run BugDetector on your own infrastructure using the provided Docker Compose configuration.
+</Note>
+
+## What you'll need
+
+Before you deploy BugDetector, make sure you have the following in place:
+
+- **Azure AD (Entra ID) tenant** — Microsoft SSO is required to authenticate Admin Portal users and REST API callers. You'll need an Azure AD app registration with the appropriate redirect URIs configured.
+- **Backlog account with API access** — BugDetector files tickets to Backlog. You need a Backlog space, a project to receive tickets, and an API key with write access.
+- **Docker Compose** — BugDetector is deployed as a set of containers. You need a host machine (or VM) with Docker and Docker Compose installed, and a domain or internal hostname to serve the instance.
+
+Once you have these ready, head to the [Quickstart](/quickstart) to embed the widget and file your first ticket.
